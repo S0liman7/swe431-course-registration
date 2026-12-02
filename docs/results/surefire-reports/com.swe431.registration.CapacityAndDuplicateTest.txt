@@ -1,0 +1,4 @@
+-------------------------------------------------------------------------------
+Test set: com.swe431.registration.CapacityAndDuplicateTest
+-------------------------------------------------------------------------------
+Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.270 s -- in com.swe431.registration.CapacityAndDuplicateTest

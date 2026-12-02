@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>EnrollResult.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../index.html" class="el_dashboard">&#8592; Dashboard</a><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">SWE431 Course Registration System (JUnit 5 Group Project)</a> &gt; <a href="index.source.html" class="el_package">com.swe431.registration</a> &gt; <span class="el_source">EnrollResult.java</span></div><h1>EnrollResult.java</h1><pre class="source lang-java linenums">package com.swe431.registration;
+
+/**
+ * Outcome of {@link RegistrationSystem#enroll(String, String)}.
+ *
+ * &lt;p&gt;Business-rule outcomes are returned as values. Requests that are wrong in themselves
+ * (bad ID format, unknown student, enrolling twice) throw exceptions instead.
+ */
+<span class="fc" id="L9">public enum EnrollResult {</span>
+    /** The student took a seat in the course. */
+<span class="fc" id="L11">    ENROLLED,</span>
+    /** The course was full, so the student was added to the end of the waitlist. */
+<span class="fc" id="L13">    WAITLISTED,</span>
+    /** The student has an administrative hold. */
+<span class="fc" id="L15">    REJECTED_HOLD,</span>
+    /** At least one prerequisite has not been completed. */
+<span class="fc" id="L17">    REJECTED_PREREQUISITE,</span>
+    /** Taking the course would push the student above {@link RegistrationSystem#MAX_CREDITS}. */
+<span class="fc" id="L19">    REJECTED_CREDIT_LIMIT,</span>
+    /** The course and its waitlist are both full. */
+<span class="fc" id="L21">    REJECTED_WAITLIST_FULL</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.13.202504020838</span></div></body></html>

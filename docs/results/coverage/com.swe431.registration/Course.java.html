@@ -1,0 +1,183 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>Course.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../index.html" class="el_dashboard">&#8592; Dashboard</a><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">SWE431 Course Registration System (JUnit 5 Group Project)</a> &gt; <a href="index.source.html" class="el_package">com.swe431.registration</a> &gt; <span class="el_source">Course.java</span></div><h1>Course.java</h1><pre class="source lang-java linenums">package com.swe431.registration;
+
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Deque;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Set;
+
+/**
+ * A course with a fixed capacity, a list of prerequisites and a first-in-first-out waitlist.
+ *
+ * &lt;p&gt;Seats and the waitlist are changed only through {@link RegistrationSystem}, so the
+ * mutators below are package-private.
+ */
+public class Course {
+
+    public static final int DEFAULT_WAITLIST_LIMIT = 3;
+
+    private final String code;
+    private final String title;
+    private final int credits;
+    private final int capacity;
+    private final int waitlistLimit;
+<span class="fc" id="L26">    private final Set&lt;String&gt; prerequisites = new LinkedHashSet&lt;&gt;();</span>
+<span class="fc" id="L27">    private final List&lt;Student&gt; enrolled = new ArrayList&lt;&gt;();</span>
+<span class="fc" id="L28">    private final Deque&lt;Student&gt; waitlist = new ArrayDeque&lt;&gt;();</span>
+
+    public Course(String code, String title, int credits, int capacity) {
+<span class="fc" id="L31">        this(code, title, credits, capacity, DEFAULT_WAITLIST_LIMIT);</span>
+<span class="fc" id="L32">    }</span>
+
+    /**
+     * @throws IllegalArgumentException if the code is invalid, the title is blank,
+     *         credits &amp;lt; 1, capacity &amp;lt; 1 or waitlistLimit &amp;lt; 0
+     */
+<span class="fc" id="L38">    public Course(String code, String title, int credits, int capacity, int waitlistLimit) {</span>
+<span class="fc" id="L39">        this.code = Validator.requireValidCourseCode(code);</span>
+<span class="fc bfc" id="L40" title="All 4 branches covered.">        if (title == null || title.isBlank()) {</span>
+<span class="fc" id="L41">            throw new IllegalArgumentException(&quot;Course title must not be blank&quot;);</span>
+        }
+<span class="fc bfc" id="L43" title="All 2 branches covered.">        if (credits &lt; 1) {</span>
+<span class="fc" id="L44">            throw new IllegalArgumentException(&quot;Credits must be at least 1: &quot; + credits);</span>
+        }
+<span class="fc bfc" id="L46" title="All 2 branches covered.">        if (capacity &lt; 1) {</span>
+<span class="fc" id="L47">            throw new IllegalArgumentException(&quot;Capacity must be at least 1: &quot; + capacity);</span>
+        }
+<span class="fc bfc" id="L49" title="All 2 branches covered.">        if (waitlistLimit &lt; 0) {</span>
+<span class="fc" id="L50">            throw new IllegalArgumentException(&quot;Waitlist limit cannot be negative: &quot; + waitlistLimit);</span>
+        }
+<span class="fc" id="L52">        this.title = title;</span>
+<span class="fc" id="L53">        this.credits = credits;</span>
+<span class="fc" id="L54">        this.capacity = capacity;</span>
+<span class="fc" id="L55">        this.waitlistLimit = waitlistLimit;</span>
+<span class="fc" id="L56">    }</span>
+
+    /**
+     * Adds a prerequisite course code. Returns {@code this} so calls can be chained.
+     *
+     * @throws IllegalArgumentException if the code is invalid or is this course itself
+     */
+    public Course addPrerequisite(String courseCode) {
+<span class="fc" id="L64">        Validator.requireValidCourseCode(courseCode);</span>
+<span class="fc bfc" id="L65" title="All 2 branches covered.">        if (courseCode.equals(code)) {</span>
+<span class="fc" id="L66">            throw new IllegalArgumentException(&quot;A course cannot be its own prerequisite: &quot; + code);</span>
+        }
+<span class="fc" id="L68">        prerequisites.add(courseCode);</span>
+<span class="fc" id="L69">        return this;</span>
+    }
+
+    public String getCode() {
+<span class="fc" id="L73">        return code;</span>
+    }
+
+    public String getTitle() {
+<span class="fc" id="L77">        return title;</span>
+    }
+
+    public int getCredits() {
+<span class="fc" id="L81">        return credits;</span>
+    }
+
+    public int getCapacity() {
+<span class="fc" id="L85">        return capacity;</span>
+    }
+
+    public int getWaitlistLimit() {
+<span class="fc" id="L89">        return waitlistLimit;</span>
+    }
+
+    public Set&lt;String&gt; getPrerequisites() {
+<span class="fc" id="L93">        return Collections.unmodifiableSet(prerequisites);</span>
+    }
+
+    // ===================== AREA 3 - capacity =====================
+
+    public boolean hasFreeSeat() {
+        // REGRESSION FIX: this used to be &quot;enrolled.size() &lt;= capacity&quot;, which let
+        // capacity + 1 students in. Caught by
+        // CapacityAndDuplicateTest.regressionStudentBeyondCapacityIsNotEnrolled().
+<span class="fc bfc" id="L102" title="All 2 branches covered.">        return enrolled.size() &lt; capacity;</span>
+    }
+
+    public boolean isFull() {
+<span class="pc bpc" id="L106" title="1 of 2 branches missed.">        return !hasFreeSeat();</span>
+    }
+
+    public int getAvailableSeats() {
+<span class="fc" id="L110">        return capacity - enrolled.size();</span>
+    }
+
+    public int getEnrolledCount() {
+<span class="fc" id="L114">        return enrolled.size();</span>
+    }
+
+    public boolean isEnrolled(Student student) {
+<span class="fc" id="L118">        return enrolled.contains(student);</span>
+    }
+
+    public List&lt;Student&gt; getEnrolledStudents() {
+<span class="fc" id="L122">        return Collections.unmodifiableList(enrolled);</span>
+    }
+
+    void addStudent(Student student) {
+<span class="fc" id="L126">        enrolled.add(student);</span>
+<span class="fc" id="L127">    }</span>
+
+    void removeStudent(Student student) {
+<span class="fc" id="L130">        enrolled.remove(student);</span>
+<span class="fc" id="L131">    }</span>
+
+    // ===================== AREA 5 - waitlist =====================
+
+    public boolean isWaitlisted(Student student) {
+<span class="fc" id="L136">        return waitlist.contains(student);</span>
+    }
+
+    public boolean waitlistHasRoom() {
+<span class="fc bfc" id="L140" title="All 2 branches covered.">        return waitlist.size() &lt; waitlistLimit;</span>
+    }
+
+    public int getWaitlistSize() {
+<span class="fc" id="L144">        return waitlist.size();</span>
+    }
+
+    /** @return 1-based position in the waitlist, or -1 if the student is not on it */
+    public int getWaitlistPosition(Student student) {
+<span class="fc" id="L149">        int position = 1;</span>
+<span class="fc bfc" id="L150" title="All 2 branches covered.">        for (Student s : waitlist) {</span>
+<span class="fc bfc" id="L151" title="All 2 branches covered.">            if (s.equals(student)) {</span>
+<span class="fc" id="L152">                return position;</span>
+            }
+<span class="fc" id="L154">            position++;</span>
+<span class="fc" id="L155">        }</span>
+<span class="fc" id="L156">        return -1;</span>
+    }
+
+    /** @return a read-only snapshot of the waitlist, first in line first */
+    public List&lt;Student&gt; getWaitlist() {
+<span class="fc" id="L161">        return Collections.unmodifiableList(new ArrayList&lt;&gt;(waitlist));</span>
+    }
+
+    void addToWaitlist(Student student) {
+<span class="fc" id="L165">        waitlist.addLast(student);</span>
+<span class="fc" id="L166">    }</span>
+
+    /** Removes and returns the first student in line, or null if the waitlist is empty. */
+    Student pollWaitlist() {
+<span class="fc" id="L170">        return waitlist.pollFirst();</span>
+    }
+
+    boolean removeFromWaitlist(Student student) {
+<span class="fc" id="L174">        return waitlist.remove(student);</span>
+    }
+
+    @Override
+    public String toString() {
+<span class="fc" id="L179">        return code + &quot; &quot; + title + &quot; [&quot; + enrolled.size() + &quot;/&quot; + capacity</span>
+<span class="fc" id="L180">                + &quot;, waitlist &quot; + waitlist.size() + &quot;/&quot; + waitlistLimit + &quot;]&quot;;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.13.202504020838</span></div></body></html>

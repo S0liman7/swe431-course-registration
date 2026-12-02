@@ -1,0 +1,196 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>RegistrationSystem.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../index.html" class="el_dashboard">&#8592; Dashboard</a><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">SWE431 Course Registration System (JUnit 5 Group Project)</a> &gt; <a href="index.source.html" class="el_package">com.swe431.registration</a> &gt; <span class="el_source">RegistrationSystem.java</span></div><h1>RegistrationSystem.java</h1><pre class="source lang-java linenums">package com.swe431.registration;
+
+import java.util.HashMap;
+import java.util.Map;
+import java.util.NoSuchElementException;
+import java.util.Objects;
+import java.util.Optional;
+
+/**
+ * Course registration system: enrollment, withdrawal and waitlist promotion.
+ *
+ * &lt;p&gt;Error handling convention:
+ * &lt;ul&gt;
+ *   &lt;li&gt;Malformed ID or course code: {@link IllegalArgumentException} (Area 1)&lt;/li&gt;
+ *   &lt;li&gt;Well-formed but unknown ID or code: {@link NoSuchElementException}&lt;/li&gt;
+ *   &lt;li&gt;Request that conflicts with the current state (enrolling twice, withdrawing
+ *       when not enrolled): {@link IllegalStateException}&lt;/li&gt;
+ *   &lt;li&gt;Business-rule outcomes (hold, prerequisites, credit limit, full course):
+ *       returned as an {@link EnrollResult}&lt;/li&gt;
+ * &lt;/ul&gt;
+ */
+<span class="fc" id="L22">public class RegistrationSystem {</span>
+
+    /** Maximum credits a student may take in one semester. */
+    public static final int MAX_CREDITS = 30;
+
+<span class="fc" id="L27">    private final Map&lt;String, Student&gt; students = new HashMap&lt;&gt;();</span>
+<span class="fc" id="L28">    private final Map&lt;String, Course&gt; courses = new HashMap&lt;&gt;();</span>
+
+    // ===================== setup and lookup =====================
+
+    public void registerStudent(Student student) {
+<span class="fc" id="L33">        Objects.requireNonNull(student, &quot;student&quot;);</span>
+<span class="fc bfc" id="L34" title="All 2 branches covered.">        if (students.containsKey(student.getId())) {</span>
+<span class="fc" id="L35">            throw new IllegalStateException(&quot;Student already registered: &quot; + student.getId());</span>
+        }
+<span class="fc" id="L37">        students.put(student.getId(), student);</span>
+<span class="fc" id="L38">    }</span>
+
+    public void addCourse(Course course) {
+<span class="fc" id="L41">        Objects.requireNonNull(course, &quot;course&quot;);</span>
+<span class="fc bfc" id="L42" title="All 2 branches covered.">        if (courses.containsKey(course.getCode())) {</span>
+<span class="fc" id="L43">            throw new IllegalStateException(&quot;Course already exists: &quot; + course.getCode());</span>
+        }
+<span class="fc" id="L45">        courses.put(course.getCode(), course);</span>
+<span class="fc" id="L46">    }</span>
+
+    /**
+     * @throws IllegalArgumentException if the ID is malformed
+     * @throws NoSuchElementException   if no student has this ID
+     */
+    public Student getStudent(String studentId) {
+<span class="fc" id="L53">        Validator.requireValidStudentId(studentId);</span>
+<span class="fc" id="L54">        Student student = students.get(studentId);</span>
+<span class="fc bfc" id="L55" title="All 2 branches covered.">        if (student == null) {</span>
+<span class="fc" id="L56">            throw new NoSuchElementException(&quot;Unknown student: &quot; + studentId);</span>
+        }
+<span class="fc" id="L58">        return student;</span>
+    }
+
+    /**
+     * @throws IllegalArgumentException if the code is malformed
+     * @throws NoSuchElementException   if no course has this code
+     */
+    public Course getCourse(String courseCode) {
+<span class="fc" id="L66">        Validator.requireValidCourseCode(courseCode);</span>
+<span class="fc" id="L67">        Course course = courses.get(courseCode);</span>
+<span class="fc bfc" id="L68" title="All 2 branches covered.">        if (course == null) {</span>
+<span class="fc" id="L69">            throw new NoSuchElementException(&quot;Unknown course: &quot; + courseCode);</span>
+        }
+<span class="fc" id="L71">        return course;</span>
+    }
+
+    // ===================== AREA 2 - eligibility =====================
+
+    /**
+     * Decides whether a student may take a course. The checks run in a fixed order and the
+     * first failing check decides the result. This is the method used for the
+     * control-flow graph (3 decisions, cyclomatic complexity 4).
+     */
+    public Eligibility checkEligibility(Student student, Course course) {
+<span class="fc bfc" id="L82" title="All 2 branches covered.">        if (student.hasHold()) {                                                // D1</span>
+<span class="fc" id="L83">            return Eligibility.HOLD;</span>
+        }
+<span class="fc bfc" id="L85" title="All 2 branches covered.">        if (!student.hasCompletedAll(course.getPrerequisites())) {              // D2</span>
+<span class="fc" id="L86">            return Eligibility.MISSING_PREREQUISITE;</span>
+        }
+<span class="fc bfc" id="L88" title="All 2 branches covered.">        if (student.getCreditLoad() + course.getCredits() &gt; MAX_CREDITS) {      // D3</span>
+<span class="fc" id="L89">            return Eligibility.CREDIT_LIMIT_EXCEEDED;</span>
+        }
+<span class="fc" id="L91">        return Eligibility.ELIGIBLE;</span>
+    }
+
+    // ===================== enrollment (Areas 2, 3, 5) =====================
+
+    /**
+     * Tries to enroll a student in a course.
+     *
+     * @return ENROLLED, WAITLISTED or a REJECTED_* reason
+     * @throws IllegalArgumentException if the ID or code is malformed
+     * @throws NoSuchElementException   if the student or course does not exist
+     * @throws IllegalStateException    if the student is already enrolled or already waitlisted
+     */
+    public EnrollResult enroll(String studentId, String courseCode) {
+<span class="fc" id="L105">        Student student = getStudent(studentId);</span>
+<span class="fc" id="L106">        Course course = getCourse(courseCode);</span>
+
+        // Area 3 - duplicate enrollment
+<span class="fc bfc" id="L109" title="All 2 branches covered.">        if (course.isEnrolled(student)) {</span>
+<span class="fc" id="L110">            throw new IllegalStateException(student.getId() + &quot; is already enrolled in &quot; + course.getCode());</span>
+        }
+        // Area 5 - duplicate waitlist entry
+<span class="fc bfc" id="L113" title="All 2 branches covered.">        if (course.isWaitlisted(student)) {</span>
+<span class="fc" id="L114">            throw new IllegalStateException(student.getId() + &quot; is already on the waitlist for &quot; + course.getCode());</span>
+        }
+
+        // Area 2 - eligibility and prerequisites
+<span class="fc" id="L118">        Eligibility eligibility = checkEligibility(student, course);</span>
+<span class="fc bfc" id="L119" title="All 2 branches covered.">        if (eligibility != Eligibility.ELIGIBLE) {</span>
+<span class="fc" id="L120">            return eligibility.toRejection();</span>
+        }
+
+        // Area 3 - capacity
+<span class="fc bfc" id="L124" title="All 2 branches covered.">        if (course.hasFreeSeat()) {</span>
+<span class="fc" id="L125">            addToCourse(student, course);</span>
+<span class="fc" id="L126">            return EnrollResult.ENROLLED;</span>
+        }
+
+        // Area 5 - waitlist
+<span class="fc bfc" id="L130" title="All 2 branches covered.">        if (course.waitlistHasRoom()) {</span>
+<span class="fc" id="L131">            course.addToWaitlist(student);</span>
+<span class="fc" id="L132">            return EnrollResult.WAITLISTED;</span>
+        }
+<span class="fc" id="L134">        return EnrollResult.REJECTED_WAITLIST_FULL;</span>
+    }
+
+    // ===================== AREA 4 - withdrawal =====================
+
+    /**
+     * Withdraws an enrolled student from a course, frees the seat and promotes the next
+     * eligible student from the waitlist.
+     *
+     * @return the promoted student, or empty if nobody was promoted
+     * @throws IllegalStateException if the student is not enrolled in the course
+     *         (a waitlisted student must use {@link #leaveWaitlist(String, String)})
+     */
+    public Optional&lt;Student&gt; withdraw(String studentId, String courseCode) {
+<span class="fc" id="L148">        Student student = getStudent(studentId);</span>
+<span class="fc" id="L149">        Course course = getCourse(courseCode);</span>
+<span class="fc bfc" id="L150" title="All 2 branches covered.">        if (!course.isEnrolled(student)) {</span>
+<span class="fc" id="L151">            throw new IllegalStateException(student.getId() + &quot; is not enrolled in &quot; + course.getCode());</span>
+        }
+<span class="fc" id="L153">        course.removeStudent(student);</span>
+<span class="fc" id="L154">        student.recordWithdrawal(course);</span>
+<span class="fc" id="L155">        return promoteNext(course);</span>
+    }
+
+    // ===================== AREA 5 - waitlist and promotion =====================
+
+    /**
+     * Removes a student from a course's waitlist. Everyone behind them moves up one place.
+     *
+     * @throws IllegalStateException if the student is not on the waitlist
+     */
+    public void leaveWaitlist(String studentId, String courseCode) {
+<span class="fc" id="L166">        Student student = getStudent(studentId);</span>
+<span class="fc" id="L167">        Course course = getCourse(courseCode);</span>
+<span class="fc bfc" id="L168" title="All 2 branches covered.">        if (!course.removeFromWaitlist(student)) {</span>
+<span class="fc" id="L169">            throw new IllegalStateException(student.getId() + &quot; is not on the waitlist for &quot; + course.getCode());</span>
+        }
+<span class="fc" id="L171">    }</span>
+
+    /**
+     * Fills a free seat from the front of the waitlist (first in, first out). Eligibility is
+     * checked again, because it may have changed since the student joined the waitlist
+     * (for example a new hold). Students who are no longer eligible lose their place.
+     *
+     * @return the promoted student, or empty if there was no free seat or no eligible student
+     */
+    public Optional&lt;Student&gt; promoteNext(Course course) {
+<span class="pc bpc" id="L181" title="1 of 4 branches missed.">        while (course.hasFreeSeat() &amp;&amp; course.getWaitlistSize() &gt; 0) {</span>
+<span class="fc" id="L182">            Student next = course.pollWaitlist();</span>
+<span class="fc bfc" id="L183" title="All 2 branches covered.">            if (checkEligibility(next, course) == Eligibility.ELIGIBLE) {</span>
+<span class="fc" id="L184">                addToCourse(next, course);</span>
+<span class="fc" id="L185">                return Optional.of(next);</span>
+            }
+<span class="fc" id="L187">        }</span>
+<span class="fc" id="L188">        return Optional.empty();</span>
+    }
+
+    private void addToCourse(Student student, Course course) {
+<span class="fc" id="L192">        course.addStudent(student);</span>
+<span class="fc" id="L193">        student.recordEnrollment(course);</span>
+<span class="fc" id="L194">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.13.202504020838</span></div></body></html>

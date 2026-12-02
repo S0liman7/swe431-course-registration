@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>Validator.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../index.html" class="el_dashboard">&#8592; Dashboard</a><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">SWE431 Course Registration System (JUnit 5 Group Project)</a> &gt; <a href="index.source.html" class="el_package">com.swe431.registration</a> &gt; <span class="el_source">Validator.java</span></div><h1>Validator.java</h1><pre class="source lang-java linenums">package com.swe431.registration;
+
+import java.util.regex.Pattern;
+
+/**
+ * AREA 1 - Student ID and course code validation (Member 1).
+ *
+ * &lt;p&gt;Rules:
+ * &lt;ul&gt;
+ *   &lt;li&gt;Student ID: exactly 8 ASCII digits, e.g. {@code 20231234}.&lt;/li&gt;
+ *   &lt;li&gt;Course code: 2 to 4 uppercase letters followed by exactly 3 digits,
+ *       e.g. {@code CE302}, {@code SWE431}, {@code MATH260}.&lt;/li&gt;
+ * &lt;/ul&gt;
+ * No trimming is done: an ID with spaces around it is invalid.
+ */
+public final class Validator {
+
+    /** {@code \d} in Java only matches ASCII 0-9 (UNICODE_CHARACTER_CLASS is not set). */
+<span class="fc" id="L19">    private static final Pattern STUDENT_ID = Pattern.compile(&quot;\\d{8}&quot;);</span>
+<span class="fc" id="L20">    private static final Pattern COURSE_CODE = Pattern.compile(&quot;[A-Z]{2,4}\\d{3}&quot;);</span>
+
+    private Validator() {
+        // utility class
+    }
+
+    public static boolean isValidStudentId(String id) {
+<span class="fc bfc" id="L27" title="All 4 branches covered.">        return id != null &amp;&amp; STUDENT_ID.matcher(id).matches();</span>
+    }
+
+    public static boolean isValidCourseCode(String code) {
+<span class="fc bfc" id="L31" title="All 4 branches covered.">        return code != null &amp;&amp; COURSE_CODE.matcher(code).matches();</span>
+    }
+
+    /**
+     * @return the same ID if it is valid
+     * @throws IllegalArgumentException if the ID is null or not exactly 8 digits
+     */
+    public static String requireValidStudentId(String id) {
+<span class="fc bfc" id="L39" title="All 2 branches covered.">        if (!isValidStudentId(id)) {</span>
+<span class="fc" id="L40">            throw new IllegalArgumentException(</span>
+                    &quot;Invalid student ID: '&quot; + id + &quot;' (expected exactly 8 digits)&quot;);
+        }
+<span class="fc" id="L43">        return id;</span>
+    }
+
+    /**
+     * @return the same code if it is valid
+     * @throws IllegalArgumentException if the code is null or does not match LETTERS(2-4) + DIGITS(3)
+     */
+    public static String requireValidCourseCode(String code) {
+<span class="fc bfc" id="L51" title="All 2 branches covered.">        if (!isValidCourseCode(code)) {</span>
+<span class="fc" id="L52">            throw new IllegalArgumentException(</span>
+                    &quot;Invalid course code: '&quot; + code + &quot;' (expected 2-4 uppercase letters + 3 digits)&quot;);
+        }
+<span class="fc" id="L55">        return code;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.13.202504020838</span></div></body></html>

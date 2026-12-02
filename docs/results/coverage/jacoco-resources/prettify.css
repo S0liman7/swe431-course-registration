@@ -1,0 +1,28 @@
+/* SWE431 theme: Java syntax colors for the JaCoCo source view.
+   Replaces jacoco-resources/prettify.css (applied by tools/build-report.ps1). */
+
+.str { color: #0a7d3e; }                 /* strings   */
+.kwd { color: #6a4ce2; font-weight: 600; } /* keywords  */
+.com { color: #8a8fa3; font-style: italic; } /* comments */
+.typ { color: #0b7a8a; }                 /* types     */
+.lit { color: #c4570f; }                 /* numbers   */
+.pun, .opn, .clo { color: inherit; }
+.tag { color: #1b64be; }
+.atn { color: #b0306a; }
+.atv { color: #0a7d3e; }
+.dec { color: #b0306a; }                 /* @annotations */
+
+@media (prefers-color-scheme: dark) {
+  .str { color: #6fdc8c; }
+  .kwd { color: #b3a5ff; }
+  .com { color: #8389a0; }
+  .typ { color: #5fd3e0; }
+  .lit { color: #ffab70; }
+  .tag { color: #7ab4f5; }
+  .atn, .dec { color: #f08cbb; }
+  .atv { color: #6fdc8c; }
+}
+
+pre.prettyprint { padding: 2px; border: 0; }
+
+ol.linenums { margin-top: 0; margin-bottom: 0; }

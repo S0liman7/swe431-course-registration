@@ -1,0 +1,7 @@
+GROUP,PACKAGE,CLASS,INSTRUCTION_MISSED,INSTRUCTION_COVERED,BRANCH_MISSED,BRANCH_COVERED,LINE_MISSED,LINE_COVERED,COMPLEXITY_MISSED,COMPLEXITY_COVERED,METHOD_MISSED,METHOD_COVERED
+SWE431 Course Registration System (JUnit 5 Group Project),com.swe431.registration,Student,0,139,0,10,0,36,0,21,0,16
+SWE431 Course Registration System (JUnit 5 Group Project),com.swe431.registration,Course,1,247,1,21,0,58,1,36,0,26
+SWE431 Course Registration System (JUnit 5 Group Project),com.swe431.registration,Validator,0,51,0,12,0,10,0,11,0,5
+SWE431 Course Registration System (JUnit 5 Group Project),com.swe431.registration,EnrollResult,0,39,0,0,0,7,0,1,0,1
+SWE431 Course Registration System (JUnit 5 Group Project),com.swe431.registration,Eligibility,0,42,0,0,0,9,0,3,0,3
+SWE431 Course Registration System (JUnit 5 Group Project),com.swe431.registration,RegistrationSystem,0,273,1,33,0,68,1,27,0,11
