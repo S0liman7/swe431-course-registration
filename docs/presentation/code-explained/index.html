@@ -681,26 +681,26 @@ void fullCourseAddsStudentToWaitlist() {
     <dl><dt>In short</dt><dd>Ali withdraws twice: the second time throws <code>IllegalStateException</code>, and his credits must still be 0, not −6. The exception alone would miss damaged data.</dd></dl>
   </div></article>
 
-  <article class="slide mine"><img src="slides/slide-16.jpg" width="1280" height="720" loading="lazy" alt="Slide 16: coverage rings"><div>
-    <div class="meta"><span class="who"><svg class="sh" style="color:var(--soliman)"><use href="#s-hexagon"/></svg>Soliman</span><span>Slide 16 · about 20 seconds</span></div>
-    <h3>Coverage: every line and 97% of branches run</h3>
-    <dl><dt>What it shows</dt><dd>Four rings from JaCoCo: lines 188/188, branches 76/78, instructions 791/792, methods 62/62.</dd>
-    <dt>What it means</dt><dd>Coverage says how much code the tests <i>ran</i>, not whether they checked the result. The 2 missed branches: <code>isFull()</code> is never asked on a course that is not full, and <code>promoteNext()</code> never starts without a free seat.</dd>
-    <dt>Say</dt><dd class="say">"JaCoCo shows 100% of lines and 97.4% of branches covered. But coverage only shows the code was run, not that the result was checked, so we also tested our tests."</dd></dl>
+  <article class="slide mine"><img src="slides/slide-16.jpg" width="1280" height="720" loading="lazy" alt="Slide 16: coverage bars for lines, branches and methods"><div>
+    <div class="meta"><span class="who"><svg class="sh" style="color:var(--soliman)"><use href="#s-hexagon"/></svg>Soliman</span><span>Slide 16 · about 30 seconds</span></div>
+    <h3>Coverage: our 77 tests ran every line of the code</h3>
+    <dl><dt>What it shows</dt><dd>Three bars from JaCoCo: lines 188 of 188 (100%), branches 76 of 78 (97.4%), methods 62 of 62 (100%). Below: the 2 branches we did not reach, and why coverage alone is not enough.</dd>
+    <dt>What it means</dt><dd>JaCoCo watched the code while the tests ran and counted what was used. A "branch" is one answer (yes or no) of an <code>if</code> or <code>while</code>. The 2 missed ones: <code>isFull()</code> is never asked about a course that still has seats, and <code>promoteNext()</code> never starts on a full course.</dd>
+    <dt>Say</dt><dd class="say">"Coverage means: while our 77 tests ran, JaCoCo counted which parts of the code were used. Every line ran, 188 of 188, and every method, 62 of 62. Every if and while has two answers, yes and no; we reached 76 of 78. But coverage only shows the code ran, not that the result was checked, so on the next slide we tested our tests."</dd></dl>
   </div></article>
 
-  <article class="slide mine"><img src="slides/slide-17.jpg" width="1280" height="720" loading="lazy" alt="Slide 17: eight injected bugs, all caught"><div>
-    <div class="meta"><span class="who"><svg class="sh" style="color:var(--soliman)"><use href="#s-hexagon"/></svg>Soliman</span><span>Slide 17 · about 20 seconds</span></div>
-    <h3>We injected 8 bugs by hand. The tests caught all 8</h3>
-    <dl><dt>What it shows</dt><dd>For each injected bug, how many tests failed. Bug 1 (Samir's <code>&lt;=</code>) breaks 16 tests; bug 7 (ID regex) is caught only by Mohamed's boundary rows.</dd>
-    <dt>Say</dt><dd class="say">"We put 8 bugs into the code one at a time and ran the suite. Every bug made at least one test fail: 8 out of 8. Bug 7 was caught only by Mohamed's boundary values, which shows why boundary testing matters."</dd></dl>
+  <article class="slide mine"><img src="slides/slide-17.jpg" width="1280" height="720" loading="lazy" alt="Slide 17: eight bugs added on purpose, all caught"><div>
+    <div class="meta"><span class="who"><svg class="sh" style="color:var(--soliman)"><use href="#s-hexagon"/></svg>Soliman</span><span>Slide 17 · about 30 seconds</span></div>
+    <h3>We broke the code 8 times. Our tests caught all 8</h3>
+    <dl><dt>What it shows</dt><dd>The 4 steps (add one bug, run all 77 tests, tests turn red, remove the bug) and 8 cards. Each card says the bug in one sentence, whose tests caught it, and how many tests turned red.</dd>
+    <dt>Say</dt><dd class="say">"Coverage is not enough, so we tested our tests. We put one bug into the code, ran all 77 tests, checked that some turned red, and put the code back. We did this for 8 different bugs, and every one was caught: 8 out of 8. For example, a full course letting one extra student in turned 16 tests red. IDs with 7 or 9 digits were caught only by Mohamed's boundary values, which shows why boundary testing matters."</dd></dl>
   </div></article>
 
-  <article class="slide mine"><img src="slides/slide-18.jpg" width="1280" height="720" loading="lazy" alt="Slide 18: assignment checklist"><div>
-    <div class="meta"><span class="who"><svg class="sh" style="color:var(--soliman)"><use href="#s-hexagon"/></svg>Soliman</span><span>Slide 18 · about 15 seconds</span></div>
-    <h3>Every requirement on the project sheet is covered</h3>
-    <dl><dt>What it shows</dt><dd>The 8 requirements with a green check and who delivered them.</dd>
-    <dt>Say</dt><dd class="say">"Every requirement on the project sheet is covered: 77 tests, at least 4 per member, parameterized tests, exception assertions, the decision table, the control-flow graph, the regression test and the coverage report."</dd></dl>
+  <article class="slide mine"><img src="slides/slide-18.jpg" width="1280" height="720" loading="lazy" alt="Slide 18: table of every requirement, what we did and the slide that shows it"><div>
+    <div class="meta"><span class="who"><svg class="sh" style="color:var(--soliman)"><use href="#s-hexagon"/></svg>Soliman</span><span>Slide 18 · about 20 seconds</span></div>
+    <h3>Everything the project sheet asked for is done</h3>
+    <dl><dt>What it shows</dt><dd>A table with 11 rows: each requirement from the project sheet, what we did for it, and the slide where we showed it.</dd>
+    <dt>Say</dt><dd class="say">"This is the project sheet's list. Every point is done, and the last column shows the slide where you saw it: 77 tests, at least 4 per member, boundary inputs, state checks, parameterized tests, exception assertions, the decision table, the control-flow graph, the regression test, the coverage report, and we ran the full suite live at the start."</dd></dl>
   </div></article>
 
   <article class="slide mine"><img src="slides/slide-19.jpg" width="1280" height="720" loading="lazy" alt="Slide 19: thank you and questions"><div>
