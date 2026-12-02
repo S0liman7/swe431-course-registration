@@ -1,0 +1,880 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SWE431 Code Explained</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday learning: a calm study handbook for tomorrow's presentation
+   IDEA the project's own printed handbook: a route map of the code, annotated listings, then the deck notes
+   PICTURE the enroll() / withdraw() route, each station drawn as its owner's team shape, a token travelling it
+   COLOUR white page (night: ink-dark), deep indigo field for the route and code, the five team colours as the only accents
+   TYPE Space Grotesk for headings, Inter for text, JetBrains Mono for code
+   LAYOUT indigo band with title over the full-width route; then sections in a 1100px column, text beside code; one column below 760px */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#11121b);--ink:light-dark(#191919,#eceef6);--mut:light-dark(#575b6b,#a4a9bc);
+--head:light-dark(#2a2160,#cfc8ff);--line:light-dark(#e4e6f0,#2c2f42);--soft:light-dark(#f4f5fb,#1a1c29);
+--field:#1e1b4b;--field2:#2a2566;--code:#17153a;
+--soliman:light-dark(#e0569a,#ec7fb2);--mohamed:light-dark(#257de0,#4a98ef);--albaraa:light-dark(#f06a28,#f0844a);
+--samir:light-dark(#00a383,#22c3a0);--ali:light-dark(#e09b00,#f0b52c);--shared:light-dark(#0a8a1f,#2fb14a);
+--good:light-dark(#0a7d1d,#4cc463);--bad:light-dark(#c62f30,#f07071)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,"Segoe UI",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk","Segoe UI",system-ui,sans-serif;line-height:1.1;letter-spacing:-.02em;text-wrap:balance}
+h2{font-size:clamp(28px,3.4vw,40px);color:var(--head);margin:0 0 10px}
+h3{font-size:22px;margin:0 0 6px;color:var(--head)}
+p{margin:0 0 12px;max-width:72ch}
+a{color:var(--mohamed)}
+code,pre{font-family:"JetBrains Mono",Consolas,monospace;font-variant-ligatures:none;font-feature-settings:"liga" 0,"calt" 0}
+:not(pre)>code{font-size:.9em;background:var(--soft);border:1px solid var(--line);border-radius:6px;padding:1px 5px;overflow-wrap:anywhere}
+.wrap{max-width:1100px;margin:0 auto;padding-inline:max(16px,4vw)}
+.band{padding-block:clamp(32px,5vw,64px)}
+.band+.band{border-top:1px solid var(--line)}
+/* hero */
+.hero{background:var(--field);color:#fff;padding-block:clamp(28px,4vw,48px) 20px}
+.hero h1{font-size:clamp(34px,5.4vw,56px);margin:0 0 10px;color:#fff}
+.hero p{color:#d9d6ff;font-size:18px;max-width:62ch}
+.fig{position:relative;min-height:360px;margin-top:18px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.fig text{font-family:Inter,"Segoe UI",sans-serif;paint-order:stroke;stroke:var(--field);stroke-width:4px}
+.legend{display:flex;flex-wrap:wrap;gap:8px 20px;margin:6px 0 0;padding:0;list-style:none;color:#d9d6ff;font-size:14px}
+.legend li{display:flex;align-items:center;gap:7px}
+/* nav */
+.nav{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.nav .wrap{display:flex;gap:2px;overflow-x:auto;padding-block:8px}
+.nav a{flex:none;text-decoration:none;color:var(--ink);font-size:14px;font-weight:600;padding:8px 9px;border-radius:10px;min-height:40px;display:flex;align-items:center}
+.nav a:hover,.nav a:focus-visible{background:var(--soft);outline:none}
+@media(max-width:899px){.nav{position:static}}
+/* shapes */
+.sh{width:18px;height:18px;flex:none;vertical-align:-3px}
+.who{display:inline-flex;align-items:center;gap:6px;font-weight:600;font-size:14px;white-space:nowrap}
+/* facts */
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(12em,1fr));gap:14px;margin-top:18px}
+.fact{background:var(--soft);border:1px solid var(--line);border-radius:16px;padding:16px 18px}
+.fact b{display:block;font:700 clamp(30px,4vw,40px)/1 "Space Grotesk",sans-serif;color:var(--head)}
+.fact span{color:var(--mut);font-size:14px}
+/* tables */
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:left;font-size:13px;color:var(--mut);font-weight:600;padding:10px 12px;border-bottom:2px solid var(--line)}
+td{padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+td code{overflow-wrap:anywhere}
+/* class blocks */
+.cls{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:24px;padding:26px 0;border-top:1px solid var(--line)}
+.cls:first-of-type{border-top:0}
+.cls .tag{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;margin-bottom:8px;color:var(--mut);font-size:14px}
+.cls dl{margin:10px 0 0}
+.cls dt{font-weight:700;margin-top:10px}
+.cls dd{margin:2px 0 0;color:var(--ink)}
+.notes{margin:10px 0 0;padding-left:20px}
+.notes li{margin-bottom:6px}
+.codebox{background:var(--code);color:#e8e6ff;border-radius:16px;overflow:hidden;align-self:start}
+.codebox header{display:flex;justify-content:space-between;align-items:center;padding:8px 10px 8px 16px;background:var(--field2);font:13px "JetBrains Mono",Consolas,monospace;color:#bfbaf5}
+.copy{font:600 13px Inter,sans-serif;color:#fff;background:transparent;border:1px solid #6d66c9;border-radius:8px;padding:6px 12px;min-height:34px;cursor:pointer}
+.copy:hover,.copy:focus-visible{background:#3a3480;outline:none}
+pre{margin:0;padding:14px 16px;overflow-x:auto;font-size:13.5px;line-height:1.55}
+.k{color:#c4b5fd;font-weight:600}.s{color:#9be8b0}.c{color:#9a9cc8;font-style:italic}.a{color:#f7a8cb}.n{color:#ffcf8a}
+/* steps */
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:22px}
+.steps{list-style:none;margin:0;padding:0;counter-reset:st}
+.steps li{position:relative;padding:12px 14px 12px 52px;border-radius:14px;background:var(--soft);margin-bottom:8px;counter-increment:st}
+.steps li::before{content:counter(st);position:absolute;left:14px;top:12px;width:26px;height:26px;border-radius:50%;background:var(--head);color:var(--bg);font:700 14px/26px Inter,sans-serif;text-align:center}
+.steps small{display:block;color:var(--mut);font-size:14px}
+.res{font-weight:700}
+.ok{color:var(--good)}.no{color:var(--bad)}
+/* cards */
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px}
+.card{border:1px solid var(--line);border-radius:18px;padding:18px;background:var(--bg)}
+.card h3{display:flex;align-items:center;gap:8px;font-size:19px}
+.card .meta{color:var(--mut);font-size:14px;margin-bottom:8px}
+/* slides */
+.slide{display:grid;grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr);gap:22px;padding:22px 0;border-top:1px solid var(--line);align-items:start}
+.slide img{width:100%;height:auto;border-radius:12px;border:1px solid var(--line);display:block}
+.slide h3{font-size:20px}
+.slide .meta{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;color:var(--mut);font-size:14px;margin-bottom:6px}
+.slide dl{margin:6px 0 0}
+.slide dt{font-weight:700;margin-top:8px}
+.slide dd{margin:2px 0 0}
+.mine{background:color-mix(in srgb,var(--soliman) 9%,transparent);border-radius:16px;padding-inline:16px;border-top:0;margin-top:8px}
+.say{border-left:3px solid var(--soliman);padding:6px 0 6px 12px;margin-top:6px;font-style:italic}
+/* checklist + faq */
+.check{list-style:none;padding:0;margin:0}
+.check li{display:flex;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
+.check li::before{content:"";flex:none;width:18px;height:18px;margin-top:3px;border:2px solid var(--head);border-radius:5px}
+details{border:1px solid var(--line);border-radius:14px;padding:4px 16px;margin-bottom:8px;background:var(--bg)}
+summary{cursor:pointer;font-weight:700;padding:10px 0;min-height:44px;display:flex;align-items:center}
+details p{margin-bottom:12px}
+footer{color:var(--mut);font-size:14px;padding-block:28px}
+@media(max-width:760px){.cls,.slide{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0;text-align:right}.stack td::before{content:attr(data-l);text-align:left;color:var(--mut);font-weight:600}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="s-circle" viewBox="0 0 16 16"><circle cx="8" cy="8" r="7" fill="currentColor"/></symbol>
+  <symbol id="s-square" viewBox="0 0 16 16"><rect x="1.5" y="1.5" width="13" height="13" rx="3" fill="currentColor"/></symbol>
+  <symbol id="s-triangle" viewBox="0 0 16 16"><path d="M8 1.5 15 14.5H1Z" fill="currentColor" stroke="currentColor" stroke-linejoin="round" stroke-width="1.4"/></symbol>
+  <symbol id="s-diamond" viewBox="0 0 16 16"><path d="M8 .8 15.2 8 8 15.2.8 8Z" fill="currentColor"/></symbol>
+  <symbol id="s-hexagon" viewBox="0 0 16 16"><path d="M8 .8 14.3 4.4v7.2L8 15.2 1.7 11.6V4.4Z" fill="currentColor"/></symbol>
+  <symbol id="s-star" viewBox="0 0 16 16"><path d="M8 .8l2.1 4.6 5 .5-3.8 3.4 1.1 4.9L8 11.7 3.6 14.2l1.1-4.9L.9 5.9l5-.5Z" fill="currentColor"/></symbol>
+</svg>
+
+<header class="hero">
+  <div class="wrap">
+    <h1>SWE431 Code Explained</h1>
+    <p>Everything Soliman needs for tomorrow: the whole project in simple words, then every slide of the PowerPoint with what it means and what to say.</p>
+    <div class="fig" id="route-fig"><svg id="route" role="img" aria-label="The route a request takes through the code: enroll goes through Validator (Mohamed), checkEligibility (Albaraa), a free seat (Samir) and the waitlist (Soliman). withdraw (MHD Ali) frees a seat and promoteNext (Soliman) gives it to the first eligible student in line."></svg></div>
+    <ul class="legend">
+      <li><svg class="sh" style="color:var(--soliman)"><use href="#s-hexagon"/></svg>Soliman · waitlist, promotion, shared model</li>
+      <li><svg class="sh" style="color:var(--mohamed)"><use href="#s-circle"/></svg>Mohamed · validation</li>
+      <li><svg class="sh" style="color:var(--albaraa)"><use href="#s-square"/></svg>Albaraa · eligibility</li>
+      <li><svg class="sh" style="color:var(--samir)"><use href="#s-triangle"/></svg>Samir · capacity</li>
+      <li><svg class="sh" style="color:var(--ali)"><use href="#s-diamond"/></svg>MHD Ali · withdrawal</li>
+    </ul>
+  </div>
+</header>
+
+<nav class="nav" aria-label="Sections"><div class="wrap">
+  <a href="#overview">Overview</a><a href="#files">Files</a><a href="#classes">The 6 classes</a><a href="#flow">Step by step</a><a href="#errors">Errors</a><a href="#tests">How tests work</a><a href="#testclasses">Test classes</a><a href="#tools">Run it</a><a href="#slides">The PowerPoint</a><a href="#tomorrow">Tomorrow</a><a href="#faq">Questions</a>
+</div></nav>
+
+<main>
+<section class="band" id="overview"><div class="wrap">
+  <h2>The project in one minute</h2>
+  <p>Think of a small university registration office. Students ask to join courses. The office checks that the student ID and course code are written correctly, checks the rules (no hold, prerequisites done, not more than 30 credits), gives a seat if one is free, and puts the student in a queue if the course is full. When someone leaves a course, the first student in the queue gets the seat.</p>
+  <p>Our Java code <em>is</em> that office. The picture above is the route every request takes. Our JUnit tests are small programs that use the office and check that every rule gives the right answer. If someone breaks a rule in the code, a test turns red.</p>
+  <div class="facts">
+    <div class="fact"><b>6</b><span>Java classes of real code in <code>src/main</code></span></div>
+    <div class="fact"><b>77</b><span>JUnit test runs, all green (checked again today)</span></div>
+    <div class="fact"><b>5</b><span>areas, one per person, plus the shared model</span></div>
+    <div class="fact"><b>100%</b><span>of lines covered; 97.4% of branches</span></div>
+  </div>
+</div></section>
+
+<section class="band" id="files"><div class="wrap">
+  <h2>Where everything is</h2>
+  <p>The project lives in <code>C:\Dev\swe431-course-registration</code>. Open that folder in IntelliJ or Cursor.</p>
+  <div class="scroll"><table class="stack">
+    <thead><tr><th>File</th><th>What it is</th><th>Owner</th></tr></thead>
+    <tbody>
+      <tr><td><code>pom.xml</code></td><td>Maven build file: Java 17, JUnit 5.11.4, JaCoCo 0.8.13</td><td><span class="who"><svg class="sh" style="color:var(--soliman)"><use href="#s-hexagon"/></svg>Soliman</span></td></tr>
+      <tr><td><code>Validator.java</code></td><td>Checks how an ID and a course code are written</td><td><span class="who"><svg class="sh" style="color:var(--mohamed)"><use href="#s-circle"/></svg>Mohamed</span></td></tr>
+      <tr><td><code>Student.java</code></td><td>One student: ID, name, completed courses, credits, hold</td><td><span class="who"><svg class="sh" style="color:var(--shared)"><use href="#s-star"/></svg>Soliman (shared)</span></td></tr>
+      <tr><td><code>Course.java</code></td><td>One course: capacity, prerequisites, enrolled list, waitlist</td><td><span class="who"><svg class="sh" style="color:var(--samir)"><use href="#s-triangle"/></svg>Samir (seats)</span> <span class="who"><svg class="sh" style="color:var(--soliman)"><use href="#s-hexagon"/></svg>Soliman (waitlist)</span></td></tr>
+      <tr><td><code>RegistrationSystem.java</code></td><td>The office itself: enroll, withdraw, waitlist, eligibility</td><td>Everyone has a method here</td></tr>
+      <tr><td><code>Eligibility.java</code></td><td>The 4 possible answers of the eligibility check</td><td><span class="who"><svg class="sh" style="color:var(--albaraa)"><use href="#s-square"/></svg>Albaraa</span></td></tr>
+      <tr><td><code>EnrollResult.java</code></td><td>The 6 possible answers of <code>enroll()</code></td><td><span class="who"><svg class="sh" style="color:var(--shared)"><use href="#s-star"/></svg>Shared</span></td></tr>
+      <tr><td><code>src/test/java/…</code></td><td>6 test classes, one per person plus SharedModelTest</td><td>Each person</td></tr>
+      <tr><td><code>docs/TEST_DESIGN.md</code></td><td>Why each test exists: rules, decision table, control-flow graph, defects</td><td>Team</td></tr>
+      <tr><td><code>docs/results/index.html</code></td><td>The colorful dashboard; <code>coverage/</code> is the JaCoCo report</td><td><span class="who"><svg class="sh" style="color:var(--soliman)"><use href="#s-hexagon"/></svg>Soliman</span></td></tr>
+      <tr><td><code>docs/presentation/</code></td><td>The PowerPoint and the team guide</td><td>Team</td></tr>
+    </tbody>
+  </table></div>
+</div></section>
+
+<section class="band" id="classes"><div class="wrap">
+  <h2>The 6 classes, one by one</h2>
+  <p>Every class is shown with its most important code, copied exactly from the project, and a note for each idea in it. All code is in the package <code>com.swe431.registration</code>.</p>
+
+  <article class="cls">
+    <div>
+      <div class="tag"><span class="who"><svg class="sh" style="color:var(--mohamed)"><use href="#s-circle"/></svg>Mohamed</span><span>Validator.java · 57 lines</span></div>
+      <h3>Validator: the door guard</h3>
+      <p>It answers one question: is this text written like a student ID, or like a course code? It does not know which students exist. It only checks the shape of the text.</p>
+      <ul class="notes">
+        <li><code>\d{8}</code> means exactly 8 digits. <code>[A-Z]{2,4}\d{3}</code> means 2 to 4 capital letters, then 3 digits (SWE431).</li>
+        <li><code>matches()</code> must match the whole text, so <code>" 20231234"</code> with a space fails. Nothing is trimmed on purpose.</li>
+        <li><code>id != null</code> comes first, so <code>null</code> is simply "invalid" and never crashes.</li>
+        <li><code>isValid…</code> answers true or false. <code>requireValid…</code> throws <code>IllegalArgumentException</code> when the text is bad; the constructors and lookups use it.</li>
+        <li>The class is <code>final</code> with a private constructor: it is only a toolbox of <code>static</code> methods, nobody makes a Validator object.</li>
+      </ul>
+    </div>
+    <div class="codebox"><header><span>Validator.java · lines 19–44</span><button class="copy" type="button">Copy</button></header><pre><code class="java">private static final Pattern STUDENT_ID = Pattern.compile("\\d{8}");
+private static final Pattern COURSE_CODE = Pattern.compile("[A-Z]{2,4}\\d{3}");
+
+public static boolean isValidStudentId(String id) {
+    return id != null &amp;&amp; STUDENT_ID.matcher(id).matches();
+}
+
+public static boolean isValidCourseCode(String code) {
+    return code != null &amp;&amp; COURSE_CODE.matcher(code).matches();
+}
+
+public static String requireValidStudentId(String id) {
+    if (!isValidStudentId(id)) {
+        throw new IllegalArgumentException(
+                "Invalid student ID: '" + id + "' (expected exactly 8 digits)");
+    }
+    return id;
+}</code></pre></div>
+  </article>
+
+  <article class="cls">
+    <div>
+      <div class="tag"><span class="who"><svg class="sh" style="color:var(--shared)"><use href="#s-star"/></svg>Soliman (shared model)</span><span>Student.java · 121 lines</span></div>
+      <h3>Student: the student's file card</h3>
+      <p>It remembers one student: <code>id</code>, <code>name</code>, the courses he has <b>completed</b> (for prerequisites), the courses he is <b>enrolled</b> in now, his <code>creditLoad</code> and whether he has a <code>hold</code> (for example unpaid fees).</p>
+      <ul class="notes">
+        <li>The constructor checks the ID with Validator and refuses a blank name.</li>
+        <li><code>hasCompletedAll(list)</code> is the prerequisite check: true if every code in the list was completed (true for an empty list).</li>
+        <li><code>recordEnrollment</code> and <code>recordWithdrawal</code> have no <code>public</code>: only classes in the same package (the RegistrationSystem) can change credits. Outside code must go through <code>enroll()</code> and <code>withdraw()</code>, so the data always stays consistent.</li>
+        <li><code>+=</code> adds the course's credits, <code>-=</code> gives them back. MHD Ali's tests check that this never goes below 0.</li>
+        <li><code>equals</code> compares only the ID: two Student objects with the same ID are the same person. That is why <code>contains()</code> on a list finds him.</li>
+      </ul>
+    </div>
+    <div class="codebox"><header><span>Student.java · lines 91–110</span><button class="copy" type="button">Copy</button></header><pre><code class="java">void recordEnrollment(Course course) {
+    enrolledCourses.add(course.getCode());
+    creditLoad += course.getCredits();
+}
+
+void recordWithdrawal(Course course) {
+    enrolledCourses.remove(course.getCode());
+    creditLoad -= course.getCredits();
+}
+
+@Override
+public boolean equals(Object o) {
+    if (this == o) {
+        return true;
+    }
+    if (!(o instanceof Student)) {
+        return false;
+    }
+    return id.equals(((Student) o).id);
+}</code></pre></div>
+  </article>
+
+  <article class="cls">
+    <div>
+      <div class="tag"><span class="who"><svg class="sh" style="color:var(--samir)"><use href="#s-triangle"/></svg>Samir (seats)</span><span class="who"><svg class="sh" style="color:var(--soliman)"><use href="#s-hexagon"/></svg>Soliman (waitlist)</span><span>Course.java · 182 lines</span></div>
+      <h3>Course: a classroom with a seat list and a queue</h3>
+      <p>It remembers <code>code</code>, <code>title</code>, <code>credits</code>, <code>capacity</code>, the <code>waitlistLimit</code> (3 by default), the <code>prerequisites</code>, the <code>enrolled</code> students (a List) and the <code>waitlist</code> (an <code>ArrayDeque</code>, a queue).</p>
+      <ul class="notes">
+        <li>The constructor refuses a bad code, a blank title, credits below 1, capacity below 1 and a negative waitlist limit (<code>IllegalArgumentException</code>).</li>
+        <li><b>Line 102</b>, <code>enrolled.size() &lt; capacity</code>: this is the regression line. With <code>&lt;=</code> a course of 2 would accept a 3rd student. Samir shows this live.</li>
+        <li><code>isFull()</code> is simply "no free seat". <code>getAvailableSeats()</code> is capacity minus enrolled.</li>
+        <li>Waitlist: <code>addLast</code> joins at the back, <code>pollFirst</code> takes the first student <b>and removes him</b>. That is first in, first out.</li>
+        <li><code>getWaitlistPosition</code> counts from 1, or returns −1 when the student is not in the queue. The lists it gives out are read-only copies.</li>
+      </ul>
+    </div>
+    <div class="codebox"><header><span>Course.java · lines 98–171</span><button class="copy" type="button">Copy</button></header><pre><code class="java">public boolean hasFreeSeat() {
+    // REGRESSION FIX: this used to be "enrolled.size() &lt;= capacity", which let
+    // capacity + 1 students in. Caught by
+    // CapacityAndDuplicateTest.regressionStudentBeyondCapacityIsNotEnrolled().
+    return enrolled.size() &lt; capacity;
+}
+
+public boolean isFull() {
+    return !hasFreeSeat();
+}
+
+public boolean waitlistHasRoom() {
+    return waitlist.size() &lt; waitlistLimit;
+}
+
+void addToWaitlist(Student student) {
+    waitlist.addLast(student);
+}
+
+/** Removes and returns the first student in line, or null if the waitlist is empty. */
+Student pollWaitlist() {
+    return waitlist.pollFirst();
+}</code></pre></div>
+  </article>
+
+  <article class="cls">
+    <div>
+      <div class="tag"><span class="who"><svg class="sh" style="color:var(--albaraa)"><use href="#s-square"/></svg>Albaraa (Eligibility)</span><span class="who"><svg class="sh" style="color:var(--shared)"><use href="#s-star"/></svg>Shared (EnrollResult)</span><span>2 small files · 22 lines each</span></div>
+      <h3>EnrollResult and Eligibility: the possible answers</h3>
+      <p>An <code>enum</code> is a fixed list of allowed values. Instead of returning a string like "ok" (easy to misspell), the code returns one of these names.</p>
+      <ul class="notes">
+        <li><code>EnrollResult</code> lists the 6 answers <code>enroll()</code> can give: enrolled, waitlisted, or rejected for one of 4 reasons.</li>
+        <li><code>Eligibility</code> lists the 4 answers of the eligibility check.</li>
+        <li>Each Eligibility value carries its matching rejection, so <code>toRejection()</code> turns <code>HOLD</code> into <code>REJECTED_HOLD</code>. <code>ELIGIBLE</code> carries <code>null</code> because it is not a rejection.</li>
+      </ul>
+    </div>
+    <div class="codebox"><header><span>EnrollResult.java + Eligibility.java</span><button class="copy" type="button">Copy</button></header><pre><code class="java">public enum EnrollResult {
+    ENROLLED,
+    WAITLISTED,
+    REJECTED_HOLD,
+    REJECTED_PREREQUISITE,
+    REJECTED_CREDIT_LIMIT,
+    REJECTED_WAITLIST_FULL
+}
+
+public enum Eligibility {
+    ELIGIBLE(null),
+    HOLD(EnrollResult.REJECTED_HOLD),
+    MISSING_PREREQUISITE(EnrollResult.REJECTED_PREREQUISITE),
+    CREDIT_LIMIT_EXCEEDED(EnrollResult.REJECTED_CREDIT_LIMIT);
+
+    EnrollResult toRejection() {
+        return rejection;
+    }
+}</code></pre></div>
+  </article>
+
+  <article class="cls">
+    <div>
+      <div class="tag"><span class="who"><svg class="sh" style="color:var(--albaraa)"><use href="#s-square"/></svg>Albaraa</span><span>RegistrationSystem.java · lines 81–92</span></div>
+      <h3>RegistrationSystem (1): checkEligibility</h3>
+      <p>The office keeps all students and courses in two <code>Map</code>s (a lookup table from ID or code to the object). <code>MAX_CREDITS = 30</code>. The first job is deciding if a student may take a course.</p>
+      <ul class="notes">
+        <li>Three <code>if</code>s, checked in this order: hold (D1), prerequisites (D2), credits (D3). The first one that fails decides the answer.</li>
+        <li><code>&gt; MAX_CREDITS</code>, not <code>&gt;=</code>: exactly 30 is allowed. Albaraa's boundary test checks 24 + 6 = 30.</li>
+        <li>3 decisions means cyclomatic complexity 3 + 1 = 4, so 4 basis paths, P1 to P4. This is the method in the control-flow graph on slide 11.</li>
+      </ul>
+    </div>
+    <div class="codebox"><header><span>RegistrationSystem.java · checkEligibility</span><button class="copy" type="button">Copy</button></header><pre><code class="java">public Eligibility checkEligibility(Student student, Course course) {
+    if (student.hasHold()) {                                                // D1
+        return Eligibility.HOLD;
+    }
+    if (!student.hasCompletedAll(course.getPrerequisites())) {              // D2
+        return Eligibility.MISSING_PREREQUISITE;
+    }
+    if (student.getCreditLoad() + course.getCredits() &gt; MAX_CREDITS) {      // D3
+        return Eligibility.CREDIT_LIMIT_EXCEEDED;
+    }
+    return Eligibility.ELIGIBLE;
+}</code></pre></div>
+  </article>
+
+  <article class="cls">
+    <div>
+      <div class="tag"><span>Everyone</span><span>RegistrationSystem.java · lines 104–137</span></div>
+      <h3>RegistrationSystem (2): enroll, the main method</h3>
+      <p>This is the route in the picture at the top, written in Java. Read it from top to bottom; each step either stops with an answer or lets the request continue.</p>
+      <ul class="notes">
+        <li><code>getStudent</code> / <code>getCourse</code> first check the format (Mohamed's Validator) and then look the ID up. Unknown means <code>NoSuchElementException</code>.</li>
+        <li>Enrolled twice or waitlisted twice throws <code>IllegalStateException</code> (Samir and Soliman test this).</li>
+        <li>Then the eligibility check (Albaraa). A failure is <b>returned</b> as a rejection, not thrown.</li>
+        <li>Free seat? Then <code>addToCourse</code> and <code>ENROLLED</code> (Samir).</li>
+        <li>No seat but room in the queue? <code>WAITLISTED</code>. Otherwise <code>REJECTED_WAITLIST_FULL</code> (Soliman).</li>
+      </ul>
+    </div>
+    <div class="codebox"><header><span>RegistrationSystem.java · enroll</span><button class="copy" type="button">Copy</button></header><pre><code class="java">public EnrollResult enroll(String studentId, String courseCode) {
+    Student student = getStudent(studentId);
+    Course course = getCourse(courseCode);
+
+    // Area 3 - duplicate enrollment
+    if (course.isEnrolled(student)) {
+        throw new IllegalStateException(student.getId() + " is already enrolled in " + course.getCode());
+    }
+    // Area 5 - duplicate waitlist entry
+    if (course.isWaitlisted(student)) {
+        throw new IllegalStateException(student.getId() + " is already on the waitlist for " + course.getCode());
+    }
+
+    // Area 2 - eligibility and prerequisites
+    Eligibility eligibility = checkEligibility(student, course);
+    if (eligibility != Eligibility.ELIGIBLE) {
+        return eligibility.toRejection();
+    }
+
+    // Area 3 - capacity
+    if (course.hasFreeSeat()) {
+        addToCourse(student, course);
+        return EnrollResult.ENROLLED;
+    }
+
+    // Area 5 - waitlist
+    if (course.waitlistHasRoom()) {
+        course.addToWaitlist(student);
+        return EnrollResult.WAITLISTED;
+    }
+    return EnrollResult.REJECTED_WAITLIST_FULL;
+}</code></pre></div>
+  </article>
+
+  <article class="cls">
+    <div>
+      <div class="tag"><span class="who"><svg class="sh" style="color:var(--ali)"><use href="#s-diamond"/></svg>MHD Ali (withdraw)</span><span class="who"><svg class="sh" style="color:var(--soliman)"><use href="#s-hexagon"/></svg>Soliman (promoteNext)</span><span>lines 147–195</span></div>
+      <h3>RegistrationSystem (3): withdraw and promoteNext</h3>
+      <p>Leaving a course is two steps: free the seat, then give it to the first student in line who is still allowed to take it.</p>
+      <ul class="notes">
+        <li><code>withdraw</code> only works for an enrolled student; anyone else gets <code>IllegalStateException</code>. It removes him, gives the credits back, then calls <code>promoteNext</code>.</li>
+        <li><code>promoteNext</code> loops while there is a free seat <b>and</b> someone waiting. It takes the first student with <code>pollWaitlist()</code> (removed from the queue) and checks eligibility again.</li>
+        <li>Eligible: he gets the seat and the method returns him. Not eligible (a new hold, too many credits): he is skipped and has lost his place; the loop tries the next one.</li>
+        <li><code>Optional&lt;Student&gt;</code> means "maybe a student": empty when nobody was promoted, instead of returning <code>null</code>.</li>
+        <li><code>addToCourse</code> updates both sides at once: the course's list and the student's record. That is how they never disagree.</li>
+        <li><code>leaveWaitlist</code> (lines 165–171) removes a waiting student; everyone behind moves up.</li>
+      </ul>
+    </div>
+    <div class="codebox"><header><span>RegistrationSystem.java · withdraw, promoteNext</span><button class="copy" type="button">Copy</button></header><pre><code class="java">public Optional&lt;Student&gt; withdraw(String studentId, String courseCode) {
+    Student student = getStudent(studentId);
+    Course course = getCourse(courseCode);
+    if (!course.isEnrolled(student)) {
+        throw new IllegalStateException(student.getId() + " is not enrolled in " + course.getCode());
+    }
+    course.removeStudent(student);
+    student.recordWithdrawal(course);
+    return promoteNext(course);
+}
+
+public Optional&lt;Student&gt; promoteNext(Course course) {
+    while (course.hasFreeSeat() &amp;&amp; course.getWaitlistSize() &gt; 0) {
+        Student next = course.pollWaitlist();
+        if (checkEligibility(next, course) == Eligibility.ELIGIBLE) {
+            addToCourse(next, course);
+            return Optional.of(next);
+        }
+    }
+    return Optional.empty();
+}
+
+private void addToCourse(Student student, Course course) {
+    course.addStudent(student);
+    student.recordEnrollment(course);
+}</code></pre></div>
+  </article>
+</div></section>
+
+<section class="band" id="flow"><div class="wrap">
+  <h2>Follow two requests from start to finish</h2>
+  <p>This is exactly the situation in Soliman's featured test. SWE431 has capacity 2 and Ali and Busra already have both seats.</p>
+  <div class="two">
+    <div>
+      <h3>Can asks for SWE431</h3>
+      <ol class="steps">
+        <li><code>getStudent("20230003")</code><small>8 digits, so the format is fine; Can is registered.</small></li>
+        <li><code>getCourse("SWE431")</code><small>Letters and digits are right; the course exists.</small></li>
+        <li>Already enrolled or waiting?<small>No, so no exception.</small></li>
+        <li><code>checkEligibility</code><small>No hold, no prerequisites, 0 + 6 = 6 credits: ELIGIBLE.</small></li>
+        <li><code>hasFreeSeat()</code><small>2 &lt; 2 is false: no seat.</small></li>
+        <li><code>waitlistHasRoom()</code><small>0 &lt; 3 is true: Can joins the back of the queue.</small></li>
+        <li class="res">Answer: <span class="ok">WAITLISTED</span>, and Can pays 0 credits.</li>
+      </ol>
+    </div>
+    <div>
+      <h3>Then Ali withdraws</h3>
+      <ol class="steps">
+        <li><code>withdraw("20230001", "SWE431")</code><small>Ali is enrolled, so no exception.</small></li>
+        <li><code>removeStudent</code> and <code>recordWithdrawal</code><small>The seat is free; Ali's credits go from 6 to 0.</small></li>
+        <li><code>promoteNext(course)</code><small>1 &lt; 2 means a free seat, and 1 student is waiting.</small></li>
+        <li><code>pollWaitlist()</code><small>Takes Can, the first in line, and removes him from the queue.</small></li>
+        <li><code>checkEligibility(Can)</code><small>Still ELIGIBLE.</small></li>
+        <li><code>addToCourse(Can)</code><small>Can is in the course list and now pays 6 credits.</small></li>
+        <li class="res">Answer: <span class="ok">Optional.of(Can)</span>. The course is full again.</li>
+      </ol>
+    </div>
+  </div>
+</div></section>
+
+<section class="band" id="errors"><div class="wrap">
+  <h2>Errors: exception or answer?</h2>
+  <p>The simple rule: if the <b>caller made a mistake</b>, the code throws an exception. If the request is fine but a <b>business rule says no</b>, the code returns an answer.</p>
+  <div class="scroll"><table class="stack">
+    <thead><tr><th>Situation</th><th>What happens</th><th>Why</th></tr></thead>
+    <tbody>
+      <tr><td>ID is not 8 digits, code is not like SWE431</td><td><code>IllegalArgumentException</code></td><td>Badly written input</td></tr>
+      <tr><td>ID or code written correctly but does not exist</td><td><code>NoSuchElementException</code></td><td>Unknown student or course</td></tr>
+      <tr><td>Enrolling twice, joining the queue twice, withdrawing when not enrolled, leaving a queue you are not in</td><td><code>IllegalStateException</code></td><td>The request conflicts with the current state</td></tr>
+      <tr><td>New course with capacity 0, blank title, 0 credits</td><td><code>IllegalArgumentException</code></td><td>Bad data for the object</td></tr>
+      <tr><td>Student has a hold, a missing prerequisite, or would pass 30 credits</td><td>Returns <code>REJECTED_HOLD</code>, <code>REJECTED_PREREQUISITE</code>, <code>REJECTED_CREDIT_LIMIT</code></td><td>Normal business answer</td></tr>
+      <tr><td>Course is full</td><td>Returns <code>WAITLISTED</code> or <code>REJECTED_WAITLIST_FULL</code></td><td>Normal business answer</td></tr>
+    </tbody>
+  </table></div>
+</div></section>
+
+<section class="band" id="tests"><div class="wrap">
+  <h2>How a test is built</h2>
+  <div class="cls" style="border-top:0;padding-top:0">
+    <div>
+      <p>Every test follows three steps, called <b>Arrange, Act, Assert</b>:</p>
+      <ul class="notes">
+        <li><b>Arrange</b>: build the situation. Here <code>@BeforeEach setUp()</code> runs before every test and makes a fresh system where SWE431 (capacity 2) is already full with Ali and Busra.</li>
+        <li><b>Act</b>: do one thing: Can tries to enroll.</li>
+        <li><b>Assert</b>: check the answer <i>and</i> the state. If any <code>assert</code> is wrong, the test turns red with the message.</li>
+      </ul>
+      <p>This is Soliman's first waitlist test. <code>assertEquals(expected, actual)</code>: the expected value always comes first.</p>
+    </div>
+    <div class="codebox"><header><span>WaitlistTest.java</span><button class="copy" type="button">Copy</button></header><pre><code class="java">@Test
+@DisplayName("Full course: the next student is WAITLISTED, not enrolled, and pays no credits yet")
+void fullCourseAddsStudentToWaitlist() {
+    // Act + first assert: the answer
+    assertEquals(EnrollResult.WAITLISTED, system.enroll("20230003", "SWE431"));
+
+    // Assert the state
+    assertEquals(2, testing.getEnrolledCount(), "enrolled count unchanged");
+    assertEquals(1, testing.getWaitlistSize());
+    assertEquals(1, testing.getWaitlistPosition(can));
+    assertFalse(testing.isEnrolled(can));
+    assertEquals(0, can.getCreditLoad());
+}</code></pre></div>
+  </div>
+  <p style="color:var(--mut);font-size:14px">The two comments in this listing were added for the explanation; the rest is the real test.</p>
+  <div class="two" style="margin-top:12px">
+    <div class="scroll"><table class="stack">
+      <thead><tr><th>Annotation</th><th>Meaning</th></tr></thead>
+      <tbody>
+        <tr><td><code>@Test</code></td><td>This method is a test</td></tr>
+        <tr><td><code>@BeforeEach</code></td><td>Run before every test, so each one starts fresh</td></tr>
+        <tr><td><code>@DisplayName("…")</code></td><td>The readable name shown in the results</td></tr>
+        <tr><td><code>@ParameterizedTest</code></td><td>Run the same test once per row of data</td></tr>
+        <tr><td><code>@CsvSource({…})</code></td><td>The rows: values separated by commas</td></tr>
+        <tr><td><code>@NullAndEmptySource</code></td><td>Two extra rows: <code>null</code> and <code>""</code></td></tr>
+        <tr><td><code>@ValueSource(ints = {0, -1})</code></td><td>Rows of single values</td></tr>
+        <tr><td><code>@Timeout(2)</code></td><td>Fail if a test takes more than 2 seconds</td></tr>
+        <tr><td><code>@Tag("regression")</code></td><td>A label, so we can run only the regression test</td></tr>
+      </tbody>
+    </table></div>
+    <div class="scroll"><table class="stack">
+      <thead><tr><th>Assertion</th><th>Meaning</th></tr></thead>
+      <tbody>
+        <tr><td><code>assertEquals(a, b)</code></td><td>b must equal a (a is the expected value)</td></tr>
+        <tr><td><code>assertTrue(x)</code> / <code>assertFalse(x)</code></td><td>x must be true / false</td></tr>
+        <tr><td><code>assertThrows(E.class, () -&gt; …)</code></td><td>The code must throw exception E. <code>() -&gt; …</code> is a lambda: "run this code inside the check"</td></tr>
+        <tr><td>The message, like <code>"must be 0, not -6"</code></td><td>Printed when the check fails, to explain why</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+</div></section>
+
+<section class="band" id="testclasses"><div class="wrap">
+  <h2>The six test classes</h2>
+  <p>77 test runs in total. A parameterized test counts once per row, which is why 9 methods in ValidationTest give 28 runs.</p>
+  <div class="cards">
+    <div class="card"><h3><svg class="sh" style="color:var(--soliman)"><use href="#s-hexagon"/></svg>WaitlistTest</h3><div class="meta">Soliman · 10 tests</div><p>Full course means waitlisted, first in first out, limit 3, no double entry, a new hold makes you lose your place, <code>@Timeout(2)</code> on the class.</p><p><b>Famous test:</b> <code>withdrawalPromotesFirstInLine</code></p></div>
+    <div class="card"><h3><svg class="sh" style="color:var(--shared)"><use href="#s-star"/></svg>SharedModelTest</h3><div class="meta">Soliman · 9 tests</div><p>Constructors store values and refuse bad ones, students are equal by ID, no double registration, unknown course codes, read-only lists.</p><p><b>Famous test:</b> <code>returnedListsAreReadOnly</code></p></div>
+    <div class="card"><h3><svg class="sh" style="color:var(--mohamed)"><use href="#s-circle"/></svg>ValidationTest</h3><div class="meta">Mohamed · 28 runs from 9 methods</div><p>ID and course code formats with equivalence classes and boundary values (7, 8, 9 digits), null and empty, Arabic-Indic digits, the right exception type.</p><p><b>Famous test:</b> <code>studentIdFormat</code> (9 rows)</p></div>
+    <div class="card"><h3><svg class="sh" style="color:var(--albaraa)"><use href="#s-square"/></svg>EligibilityTest</h3><div class="meta">Albaraa · 15 runs</div><p>The decision table R1–R6, one test per basis path P1–P4, exactly 30 credits, zero prerequisites, the order of the checks.</p><p><b>Famous test:</b> <code>enrollmentDecisionTable</code></p></div>
+    <div class="card"><h3><svg class="sh" style="color:var(--samir)"><use href="#s-triangle"/></svg>CapacityAndDuplicateTest</h3><div class="meta">Samir · 8 runs</div><p>The last seat can be taken, the next student is waitlisted, capacity 0, −1 and 1, enrolling twice throws and changes nothing.</p><p><b>Famous test:</b> <code>regressionStudentBeyondCapacityIsNotEnrolled</code></p></div>
+    <div class="card"><h3><svg class="sh" style="color:var(--ali)"><use href="#s-diamond"/></svg>WithdrawalTest</h3><div class="meta">MHD Ali · 7 tests</div><p>The seat is freed, the credits come back, wrong withdrawals throw, credits never go negative, you can enroll again.</p><p><b>Famous test:</b> <code>withdrawingTwiceThrowsAndCreditsStayAtZero</code></p></div>
+  </div>
+</div></section>
+
+<section class="band" id="tools"><div class="wrap">
+  <h2>Running it: Maven, JUnit, JaCoCo</h2>
+  <div class="cls" style="border-top:0;padding-top:0">
+    <div>
+      <p><b>Maven</b> is the build tool. <code>pom.xml</code> tells it: compile for Java 17, download <b>JUnit 5.11.4</b> (the test library) and <b>JaCoCo 0.8.13</b> (measures coverage). Maven is installed in <code>C:\Dev\tools\apache-maven-3.9.16</code>.</p>
+      <p><b>In IntelliJ or Cursor:</b> right-click <code>src/test/java</code> and choose <b>Run 'All Tests'</b>. To run one area, right-click its test file.</p>
+      <p><b>After a run:</b> the JUnit results are in <code>target/surefire-reports</code>; the coverage report is <code>target/site/jacoco/index.html</code>. The copies for submission and the dashboard are in <code>docs/results</code>.</p>
+    </div>
+    <div class="scroll"><table class="stack">
+      <thead><tr><th>Command (in the project folder)</th><th>What it does</th></tr></thead>
+      <tbody>
+        <tr><td><code>mvn test</code></td><td>Runs all 77 tests (about 1 second)</td></tr>
+        <tr><td><code>mvn test -Dtest=WaitlistTest</code></td><td>Runs one test class</td></tr>
+        <tr><td><code>mvn test -Dgroups=regression</code></td><td>Runs only the regression test</td></tr>
+        <tr><td><code>mvn clean verify</code></td><td>Tests plus the JaCoCo coverage report</td></tr>
+        <tr><td><code>powershell -ExecutionPolicy Bypass -File tools\build-report.ps1</code></td><td>Everything above, then refreshes the dashboard in docs/results</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+</div></section>
+
+<section class="band" id="slides"><div class="wrap">
+  <h2>The PowerPoint, slide by slide</h2>
+  <p>19 slides in <code>Desktop\SWE431 Presentation\SWE431-Presentation.pptx</code>. Your slides (1–6 and 16–19) have a pink background here with the full words to say. For the others you get a short summary, so you can help a teammate or answer a question about his part. The same words are in each slide's speaker notes: press <b>Alt + F5</b> to present with Presenter View and you will see them on your laptop screen.</p>
+
+  <article class="slide mine"><img src="slides/slide-01.jpg" width="1280" height="720" loading="lazy" alt="Slide 1: title slide"><div>
+    <div class="meta"><span class="who"><svg class="sh" style="color:var(--soliman)"><use href="#s-hexagon"/></svg>Soliman</span><span>Slide 1 · about 15 seconds</span></div>
+    <h3>Title: Course Registration System</h3>
+    <dl><dt>What it shows</dt><dd>The course, the project name, the five team shapes with initials and the five names.</dd>
+    <dt>What it means</dt><dd>Each shape is one person. The same color and shape mark that person's slides all through the deck.</dd>
+    <dt>Say</dt><dd class="say">"Good morning. We are Soliman, Mohamed, Albaraa, Samir and MHD Ali. We built a course registration system in Java and tested it with JUnit 5. Each of us owned one area."</dd></dl>
+  </div></article>
+
+  <article class="slide mine"><img src="slides/slide-02.jpg" width="1280" height="720" loading="lazy" alt="Slide 2: one system, five areas of testing"><div>
+    <div class="meta"><span class="who"><svg class="sh" style="color:var(--soliman)"><use href="#s-hexagon"/></svg>Soliman</span><span>Slide 2 · about 20 seconds</span></div>
+    <h3>One system, five areas of testing</h3>
+    <dl><dt>What it shows</dt><dd>The <code>enroll()</code> route (validate, eligibility, seat, waitlist) and the <code>withdraw()</code> route (withdraw, promote), each box marked with its owner.</dd>
+    <dt>What it means</dt><dd>It is the same picture as the top of this page: the order in which the code checks things.</dd>
+    <dt>Say</dt><dd class="say">"enroll() checks in this order: the input is valid, that is Mohamed; the student is eligible, Albaraa; there is a free seat, Samir; otherwise the student joins the waitlist, which is my part. withdraw() is MHD Ali's part, and the promotion after it is mine again."</dd></dl>
+  </div></article>
+
+  <article class="slide mine"><img src="slides/slide-03.jpg" width="1280" height="720" loading="lazy" alt="Slide 3: five areas, five owners"><div>
+    <div class="meta"><span class="who"><svg class="sh" style="color:var(--soliman)"><use href="#s-hexagon"/></svg>Soliman</span><span>Slide 3 · about 10 seconds</span></div>
+    <h3>Five areas, five owners</h3>
+    <dl><dt>What it shows</dt><dd>One card per person in presenting order: name, area, test class and number of tests, plus SharedModelTest (9 tests).</dd>
+    <dt>What it means</dt><dd>It proves the requirement "at least 4 tests per member": the smallest area has 7.</dd>
+    <dt>Say</dt><dd class="say">"One area each, one test class each. I also wrote SharedModelTest for the shared classes. You will hear us in this order."</dd></dl>
+  </div></article>
+
+  <article class="slide mine"><img src="slides/slide-04.jpg" width="1280" height="720" loading="lazy" alt="Slide 4: live run of all 77 tests"><div>
+    <div class="meta"><span class="who"><svg class="sh" style="color:var(--soliman)"><use href="#s-hexagon"/></svg>Soliman</span><span>Slide 4 · live, about 20 seconds</span></div>
+    <h3>Live: run the whole suite, all 77 tests pass</h3>
+    <dl><dt>What it shows</dt><dd>77 / 77 passed, BUILD SUCCESS, the command, and a chart of tests per person.</dd>
+    <dt>What it means</dt><dd>The project sheet says "run the complete JUnit suite during the presentation". This is that moment.</dd>
+    <dt>Do</dt><dd>Switch to IntelliJ or Cursor, right-click <code>src/test/java</code>, Run 'All Tests' (or type <code>mvn test</code>). Wait for the green bar, then switch back.</dd>
+    <dt>Say</dt><dd class="say">"Now I run the whole suite live… 77 test invocations, 0 failures. Each of us will now explain one test we designed and why."</dd></dl>
+  </div></article>
+
+  <article class="slide mine"><img src="slides/slide-05.jpg" width="1280" height="720" loading="lazy" alt="Slide 5: Soliman's part at a glance"><div>
+    <div class="meta"><span class="who"><svg class="sh" style="color:var(--soliman)"><use href="#s-hexagon"/></svg>Soliman</span><span>Slide 5 · about 1 minute</span></div>
+    <h3>Soliman's part: a fair, first-in-first-out waitlist</h3>
+    <dl><dt>What it shows</dt><dd>Left: your rules, the code you own (waitlist methods, <code>promoteNext()</code>), how you tested. Right: all 10 of your tests with a tag (state, FIFO, boundary, exception).</dd>
+    <dt>What it means</dt><dd>Boundary tests: an empty waitlist and the limit of 3. Exception tests: joining twice, leaving a queue you are not in. The others check the state of both lists.</dd>
+    <dt>Say</dt><dd class="say">"My area is the waitlist. When a course is full, enroll() puts the student at the end of a first-in-first-out queue that holds at most 3 students. When someone withdraws, promoteNext() takes the first student in line, checks his eligibility again and enrolls him. I wrote 10 tests: the boundaries are an empty waitlist and the limit of 3, two tests check exceptions, and the rest check the state of both lists after every action."</dd></dl>
+  </div></article>
+
+  <article class="slide mine"><img src="slides/slide-06.jpg" width="1280" height="720" loading="lazy" alt="Slide 6: first in, first out, the right student is promoted"><div>
+    <div class="meta"><span class="who"><svg class="sh" style="color:var(--soliman)"><use href="#s-hexagon"/></svg>Soliman</span><span>Slide 6 · about 1.5 minutes</span></div>
+    <h3>First in, first out: the right student is promoted</h3>
+    <dl><dt>What it shows</dt><dd>Before: seats Ali and Busra, queue Can (1) and Deniz (2). Ali withdraws. After: seats Busra and Can, queue Deniz (1). Three checks below.</dd>
+    <dt>What it means</dt><dd>Your featured test <code>withdrawalPromotesFirstInLine</code>, explained in the "Follow two requests" section above.</dd>
+    <dt>Say</dt><dd class="say">"The course is full. Can joins the waitlist, then Deniz. Ali withdraws. Can was first, so Can must be promoted: first in, first out. I check both lists: Can is now enrolled and no longer on the waitlist, and Deniz moved up to position 1. If the code used peek() instead of poll(), Can would be in both lists at once, and this test would catch it. Promotion also checks eligibility again: a student who got a hold while waiting is skipped. And the class has @Timeout(2): promotion uses a loop, so a looping bug fails in 2 seconds instead of freezing the suite. Now Mohamed will explain validation."</dd></dl>
+  </div></article>
+
+  <article class="slide"><img src="slides/slide-07.jpg" width="1280" height="720" loading="lazy" alt="Slide 7: Mohamed's part at a glance"><div>
+    <div class="meta"><span class="who"><svg class="sh" style="color:var(--mohamed)"><use href="#s-circle"/></svg>Mohamed</span><span>Slide 7</span></div>
+    <h3>Mohamed's part: only valid IDs and course codes get in</h3>
+    <dl><dt>In short</dt><dd>The Validator rules (8 digits; 2–4 capital letters + 3 digits; no trimming) and his 9 test methods that run 28 times.</dd>
+    <dt>If you must help</dt><dd>"Two parameterized tests cover the formats with 9 and 10 rows; the others check that bad input throws the right exception and changes nothing."</dd></dl>
+  </div></article>
+
+  <article class="slide"><img src="slides/slide-08.jpg" width="1280" height="720" loading="lazy" alt="Slide 8: boundary values catch the bugs typical values miss"><div>
+    <div class="meta"><span class="who"><svg class="sh" style="color:var(--mohamed)"><use href="#s-circle"/></svg>Mohamed</span><span>Slide 8</span></div>
+    <h3>Boundary values catch the bugs typical values miss</h3>
+    <dl><dt>In short</dt><dd>Equivalence classes (valid, letter, symbol, space), the 7 / 8 / 9 digit boundaries and the <code>@CsvSource</code> rows of <code>studentIdFormat</code>.</dd>
+    <dt>Key point</dt><dd>A regex that accepted 7 to 9 digits was caught only by the 7- and 9-digit rows.</dd></dl>
+  </div></article>
+
+  <article class="slide"><img src="slides/slide-09.jpg" width="1280" height="720" loading="lazy" alt="Slide 9: Albaraa's part at a glance"><div>
+    <div class="meta"><span class="who"><svg class="sh" style="color:var(--albaraa)"><use href="#s-square"/></svg>Albaraa</span><span>Slide 9</span></div>
+    <h3>Albaraa's part: who is allowed to enroll, and why</h3>
+    <dl><dt>In short</dt><dd>No hold, all prerequisites, at most 30 credits, checked in that order. 15 runs: decision table (6), basis paths (4), boundary and order tests (5).</dd></dl>
+  </div></article>
+
+  <article class="slide"><img src="slides/slide-10.jpg" width="1280" height="720" loading="lazy" alt="Slide 10: decision table"><div>
+    <div class="meta"><span class="who"><svg class="sh" style="color:var(--albaraa)"><use href="#s-square"/></svg>Albaraa</span><span>Slide 10</span></div>
+    <h3>A decision table turns 32 combinations into 6 rules</h3>
+    <dl><dt>In short</dt><dd>5 conditions would give 2⁵ = 32 combinations. Because the checks run in order, the "don't care" cells collapse them into 6 rules, R1–R6. The orange cell in each row is the one condition that decides it.</dd></dl>
+  </div></article>
+
+  <article class="slide"><img src="slides/slide-11.jpg" width="1280" height="720" loading="lazy" alt="Slide 11: control-flow graph and basis paths"><div>
+    <div class="meta"><span class="who"><svg class="sh" style="color:var(--albaraa)"><use href="#s-square"/></svg>Albaraa</span><span>Slide 11</span></div>
+    <h3>4 basis paths, each with its own test</h3>
+    <dl><dt>In short</dt><dd>The graph of <code>checkEligibility()</code>: 8 nodes, 10 edges, 3 decisions. V(G) = 3 + 1 = 10 − 8 + 2 = 4, so 4 paths P1–P4, each with a test.</dd></dl>
+  </div></article>
+
+  <article class="slide"><img src="slides/slide-12.jpg" width="1280" height="720" loading="lazy" alt="Slide 12: Samir's part at a glance"><div>
+    <div class="meta"><span class="who"><svg class="sh" style="color:var(--samir)"><use href="#s-triangle"/></svg>Samir</span><span>Slide 12</span></div>
+    <h3>Samir's part: a course never goes over capacity</h3>
+    <dl><dt>In short</dt><dd>Never more students than the capacity, capacity at least 1, no double enrollment. Boundaries around the capacity: the last seat, one past it, capacity 0, −1 and 1.</dd></dl>
+  </div></article>
+
+  <article class="slide"><img src="slides/slide-13.jpg" width="1280" height="720" loading="lazy" alt="Slide 13: regression test, red then green"><div>
+    <div class="meta"><span class="who"><svg class="sh" style="color:var(--samir)"><use href="#s-triangle"/></svg>Samir</span><span>Slide 13 · live demo</span></div>
+    <h3>Regression test: red with the defect, green after the fix</h3>
+    <dl><dt>In short</dt><dd>He changes <code>&lt;</code> to <code>&lt;=</code> on Course.java line 102, runs CapacityAndDuplicateTest (red: expected WAITLISTED but was ENROLLED), changes it back (green).</dd>
+    <dt>Your job</dt><dd>After his demo, look at line 102 and make sure it says <code>&lt;</code> again.</dd></dl>
+  </div></article>
+
+  <article class="slide"><img src="slides/slide-14.jpg" width="1280" height="720" loading="lazy" alt="Slide 14: MHD Ali's part at a glance"><div>
+    <div class="meta"><span class="who"><svg class="sh" style="color:var(--ali)"><use href="#s-diamond"/></svg>MHD Ali</span><span>Slide 14</span></div>
+    <h3>MHD Ali's part: withdrawing leaves everything consistent</h3>
+    <dl><dt>In short</dt><dd>Only an enrolled student can withdraw; the seat is freed, credits come back, the next student is promoted. 7 tests: 3 exception tests, the rest check the state.</dd></dl>
+  </div></article>
+
+  <article class="slide"><img src="slides/slide-15.jpg" width="1280" height="720" loading="lazy" alt="Slide 15: check the error and the state together"><div>
+    <div class="meta"><span class="who"><svg class="sh" style="color:var(--ali)"><use href="#s-diamond"/></svg>MHD Ali</span><span>Slide 15</span></div>
+    <h3>Check the error and the state together</h3>
+    <dl><dt>In short</dt><dd>Ali withdraws twice: the second time throws <code>IllegalStateException</code>, and his credits must still be 0, not −6. The exception alone would miss damaged data.</dd></dl>
+  </div></article>
+
+  <article class="slide mine"><img src="slides/slide-16.jpg" width="1280" height="720" loading="lazy" alt="Slide 16: coverage rings"><div>
+    <div class="meta"><span class="who"><svg class="sh" style="color:var(--soliman)"><use href="#s-hexagon"/></svg>Soliman</span><span>Slide 16 · about 20 seconds</span></div>
+    <h3>Coverage: every line and 97% of branches run</h3>
+    <dl><dt>What it shows</dt><dd>Four rings from JaCoCo: lines 188/188, branches 76/78, instructions 791/792, methods 62/62.</dd>
+    <dt>What it means</dt><dd>Coverage says how much code the tests <i>ran</i>, not whether they checked the result. The 2 missed branches: <code>isFull()</code> is never asked on a course that is not full, and <code>promoteNext()</code> never starts without a free seat.</dd>
+    <dt>Say</dt><dd class="say">"JaCoCo shows 100% of lines and 97.4% of branches covered. But coverage only shows the code was run, not that the result was checked, so we also tested our tests."</dd></dl>
+  </div></article>
+
+  <article class="slide mine"><img src="slides/slide-17.jpg" width="1280" height="720" loading="lazy" alt="Slide 17: eight injected bugs, all caught"><div>
+    <div class="meta"><span class="who"><svg class="sh" style="color:var(--soliman)"><use href="#s-hexagon"/></svg>Soliman</span><span>Slide 17 · about 20 seconds</span></div>
+    <h3>We injected 8 bugs by hand. The tests caught all 8</h3>
+    <dl><dt>What it shows</dt><dd>For each injected bug, how many tests failed. Bug 1 (Samir's <code>&lt;=</code>) breaks 16 tests; bug 7 (ID regex) is caught only by Mohamed's boundary rows.</dd>
+    <dt>Say</dt><dd class="say">"We put 8 bugs into the code one at a time and ran the suite. Every bug made at least one test fail: 8 out of 8. Bug 7 was caught only by Mohamed's boundary values, which shows why boundary testing matters."</dd></dl>
+  </div></article>
+
+  <article class="slide mine"><img src="slides/slide-18.jpg" width="1280" height="720" loading="lazy" alt="Slide 18: assignment checklist"><div>
+    <div class="meta"><span class="who"><svg class="sh" style="color:var(--soliman)"><use href="#s-hexagon"/></svg>Soliman</span><span>Slide 18 · about 15 seconds</span></div>
+    <h3>Every requirement on the project sheet is covered</h3>
+    <dl><dt>What it shows</dt><dd>The 8 requirements with a green check and who delivered them.</dd>
+    <dt>Say</dt><dd class="say">"Every requirement on the project sheet is covered: 77 tests, at least 4 per member, parameterized tests, exception assertions, the decision table, the control-flow graph, the regression test and the coverage report."</dd></dl>
+  </div></article>
+
+  <article class="slide mine"><img src="slides/slide-19.jpg" width="1280" height="720" loading="lazy" alt="Slide 19: thank you and questions"><div>
+    <div class="meta"><span class="who"><svg class="sh" style="color:var(--soliman)"><use href="#s-hexagon"/></svg>Soliman</span><span>Slide 19</span></div>
+    <h3>Thank you · Questions?</h3>
+    <dl><dt>Do</dt><dd>Stay on this slide for questions. If a question is about one area, let its owner answer: "Albaraa, can you take that one?"</dd>
+    <dt>Say</dt><dd class="say">"Thank you for listening. We are happy to take your questions."</dd></dl>
+  </div></article>
+</div></section>
+
+<section class="band" id="tomorrow"><div class="wrap">
+  <h2>Your checklist for tomorrow</h2>
+  <div class="two">
+    <div>
+      <h3>Tonight</h3>
+      <ul class="check">
+        <li>Say your intro (slides 1–4) out loud once with a timer: about 1 minute.</li>
+        <li>Practise slides 5–6 with the "Say" text above until you can do it without reading.</li>
+        <li>Send each teammate his PDF from <code>Desktop\SWE431 Presentation\Guide for each person</code>.</li>
+        <li>On the presenting laptop, open <code>C:\Dev\swe431-course-registration</code> and run all tests once: 77 green.</li>
+        <li>If another laptop presents: copy the project and the PowerPoint to it tonight, and check it has Java 17 or newer and IntelliJ.</li>
+        <li>Put the PowerPoint on a USB stick or OneDrive as a backup. Charge the laptop.</li>
+      </ul>
+    </div>
+    <div>
+      <h3>In class</h3>
+      <ul class="check">
+        <li>Open the PowerPoint and the IDE before you start; close other windows.</li>
+        <li>Start with <b>Alt + F5</b> (Presenter View) so you can read the notes.</li>
+        <li>Run the tests live on slide 4 and say the number: "77 tests, 0 failures".</li>
+        <li>Hand over by name after each part. Keep the team inside 15 minutes.</li>
+        <li>After Samir's demo, check Course.java line 102 says <code>&lt;</code>.</li>
+        <li>End on slide 19 and pass each question to the person who owns that area.</li>
+      </ul>
+    </div>
+  </div>
+</div></section>
+
+<section class="band" id="faq"><div class="wrap">
+  <h2>If the teacher asks you about the code</h2>
+  <details><summary>Why do some methods have no "public"?</summary><p>They are package-private: only classes in the same package can call them. That way nobody can change seats, the waitlist or credits directly; everything goes through <code>enroll()</code> and <code>withdraw()</code>, and the data stays consistent. <code>returnedListsAreReadOnly</code> in SharedModelTest checks the lists cannot be changed from outside.</p></details>
+  <details><summary>Why a Map for students and courses?</summary><p>A Map finds an object by its key (the ID or the course code) quickly and directly, which is exactly what <code>getStudent</code> and <code>getCourse</code> need.</p></details>
+  <details><summary>Why ArrayDeque for the waitlist?</summary><p>It is a queue: <code>addLast</code> to join at the back, <code>pollFirst</code> to take the front. That gives first in, first out.</p></details>
+  <details><summary>Why poll() and not peek()?</summary><p><code>peek()</code> only looks at the first student without removing him. He would then be enrolled and still in the queue, and the loop in <code>promoteNext</code> might never end. My test checks both lists to catch this.</p></details>
+  <details><summary>Why does withdraw() return Optional&lt;Student&gt;?</summary><p>Because maybe nobody is promoted. <code>Optional</code> says "a student or nothing" clearly, instead of returning <code>null</code>, which can cause a NullPointerException.</p></details>
+  <details><summary>Why check eligibility again when promoting?</summary><p>Things change while a student waits: a new hold or more credits from another course. <code>ineligibleStudentIsSkippedDuringPromotion</code> tests this.</p></details>
+  <details><summary>Why exceptions for some errors and return values for others?</summary><p>A caller mistake (bad ID, enrolling twice) throws. A business rule saying no (hold, full course) is a normal answer, returned as an <code>EnrollResult</code>. See the table in "Errors".</p></details>
+  <details><summary>What do @BeforeEach and @Timeout do?</summary><p><code>@BeforeEach</code> builds a fresh system before every test, so tests never affect each other. <code>@Timeout(2)</code> fails a test that runs longer than 2 seconds, which protects us from an endless loop in <code>promoteNext</code>.</p></details>
+  <details><summary>Is 100% coverage enough? Which branches are missing?</summary><p>No: coverage shows code was run, not that results were checked; that is why we injected 8 bugs and caught all 8. The 2 missing branches: <code>isFull()</code> is never checked on a course that is not full, and <code>promoteNext()</code> is never called when there is no free seat, because it only runs right after a withdrawal.</p></details>
+  <details><summary>What is Maven, and why Java 17?</summary><p>Maven builds the project: it downloads JUnit and JaCoCo, compiles the code and runs the tests (<code>mvn test</code>). Java 17 is a long-term-support version; the pom says <code>release 17</code>, and any newer JDK (our laptop has 21) runs it.</p></details>
+  <details><summary>What exactly is the regression bug?</summary><p>Course.java line 102 written as <code>enrolled.size() &lt;= capacity</code>. A course of 2 then accepts a 3rd student. 16 tests fail with it, and the regression test targets it directly. It stays in the suite so the bug can never come back silently.</p></details>
+  <details><summary>Why does equals() use only the ID?</summary><p>One person has one student ID. If two Student objects have the same ID, they are the same student, so lists and the waitlist can find him with <code>contains()</code>.</p></details>
+</div></section>
+</main>
+
+<footer><div class="wrap">SWE431 Software Testing and Validation · Course Registration System · Soliman Sabawi, Mohamed Miloud Askri, Albaraa Baroudy, Samir Maghrabi, MHD Ali Al Tabaa. Code listings are copied from the project as of 2 December 2026; all 77 tests passed on that day.</div></footer>
+
+<script>
+{
+  // ---------- copy buttons ----------
+  for (const b of document.querySelectorAll('.copy')) {
+    b.addEventListener('click', () => {
+      const code = b.closest('.codebox').querySelector('code').textContent;
+      const done = (t) => { b.textContent = t; setTimeout(() => { b.textContent = 'Copy'; }, 1500); };
+      try { navigator.clipboard.writeText(code).then(() => done('Copied'), () => done('Select and copy')); } catch (e) { done('Select and copy'); }
+    });
+  }
+
+  // ---------- tiny Java highlighter (works on the already-escaped text) ----------
+  const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  const kw = /^(public|private|protected|static|final|void|boolean|int|return|if|new|throw|while|class|enum|this|null|true|false|instanceof)$/;
+  const re = /(\/\*\*?[\s\S]*?\*\/|\/\/[^\n]*)|("(?:[^"\\\n]|\\.)*")|(@\w+)|(\b\d+\b)|(\b[A-Za-z_]\w*\b)/g;
+  for (const el of document.querySelectorAll('code.java')) {
+    const src = el.textContent;
+    let out = '', last = 0, m;
+    while ((m = re.exec(src)) !== null) {
+      out += esc(src.slice(last, m.index));
+      const t = esc(m[0]);
+      if (m[1]) out += '<span class="c">' + t + '</span>';
+      else if (m[2]) out += '<span class="s">' + t + '</span>';
+      else if (m[3]) out += '<span class="a">' + t + '</span>';
+      else if (m[4]) out += '<span class="n">' + t + '</span>';
+      else if (kw.test(m[0])) out += '<span class="k">' + t + '</span>';
+      else out += t;
+      last = m.index + m[0].length;
+    }
+    out += esc(src.slice(last));
+    el.innerHTML = out;
+  }
+
+  // ---------- the route picture ----------
+  const svg = document.getElementById('route');
+  const fig = document.getElementById('route-fig');
+  const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const SH = {
+    circle: (x, y, r) => `<circle cx="${x}" cy="${y}" r="${r}"/>`,
+    square: (x, y, r) => `<rect x="${x - r * .88}" y="${y - r * .88}" width="${r * 1.76}" height="${r * 1.76}" rx="${r * .35}"/>`,
+    triangle: (x, y, r) => `<path d="M${x} ${y - r * 1.05} L${x + r * 1.1} ${y + r * .85} L${x - r * 1.1} ${y + r * .85}Z" stroke-linejoin="round" stroke-width="4"/>`,
+    diamond: (x, y, r) => `<path d="M${x} ${y - r * 1.12} L${x + r * 1.12} ${y} L${x} ${y + r * 1.12} L${x - r * 1.12} ${y}Z"/>`,
+    hexagon: (x, y, r) => { const p = []; for (let i = 0; i < 6; i++) { const a = Math.PI / 3 * i - Math.PI / 2; p.push((x + r * 1.05 * Math.cos(a)).toFixed(1) + ' ' + (y + r * 1.05 * Math.sin(a)).toFixed(1)); } return `<path d="M${p.join(' L')}Z"/>`; },
+  };
+  const row1 = [
+    { t: 'enroll()', s: 'a student asks', start: true },
+    { t: 'Validator', s: 'Mohamed', sh: 'circle', c: 'var(--mohamed)', out: 'bad format → exception', o2: 'exception' },
+    { t: 'checkEligibility', s: 'Albaraa', sh: 'square', c: 'var(--albaraa)', out: 'rule fails → REJECTED_…', o2: 'REJECTED' },
+    { t: 'free seat?', s: 'Samir', sh: 'triangle', c: 'var(--samir)', out: 'yes → ENROLLED', o2: 'ENROLLED' },
+    { t: 'waitlist', s: 'Soliman', sh: 'hexagon', c: 'var(--soliman)', out: 'room → WAITLISTED', o2: 'WAITLISTED' },
+  ];
+  const row2 = [
+    { t: 'withdraw()', s: 'a student leaves', start: true },
+    { t: 'withdraw', s: 'MHD Ali', sh: 'diamond', c: 'var(--ali)', out: 'seat freed, credits back', o2: 'seat freed' },
+    { t: 'promoteNext', s: 'Soliman', sh: 'hexagon', c: 'var(--soliman)', out: 'first eligible in line gets it', o2: 'first in line' },
+  ];
+  const node = (n, x, y, r, labelSide) => {
+    let g = '';
+    if (n.start) {
+      const w = Math.max(96, n.t.length * 9 + 26);
+      g += `<rect x="${x - w / 2}" y="${y - 17}" width="${w}" height="34" rx="17" fill="#ffffff"/>`;
+      g += `<text x="${x}" y="${y + 5}" text-anchor="middle" font-size="14" font-weight="700" fill="#1e1b4b" style="stroke:none">${n.t}</text>`;
+      g += labelSide === 'right'
+        ? `<text x="${x + w / 2 + 12}" y="${y + 5}" font-size="13" fill="#bdb8ef">${n.s}</text>`
+        : `<text x="${x}" y="${y + 40}" text-anchor="middle" font-size="13" fill="#bdb8ef">${n.s}</text>`;
+      return g;
+    }
+    g += `<g fill="${n.c}" stroke="${n.c}">${SH[n.sh](x, y, r)}</g>`;
+    if (labelSide === 'right') {
+      g += `<text x="${x + r + 16}" y="${y - 4}" font-size="15" font-weight="700" fill="#ffffff">${n.t}</text>`;
+      g += `<text x="${x + r + 16}" y="${y + 15}" font-size="13" fill="#bdb8ef">${n.s} · ${n.o2}</text>`;
+    } else {
+      g += `<text x="${x}" y="${y + r + 24}" text-anchor="middle" font-size="15" font-weight="700" fill="#ffffff">${n.t}</text>`;
+      g += `<text x="${x}" y="${y + r + 42}" text-anchor="middle" font-size="13" fill="#bdb8ef">${n.s}</text>`;
+      const label = n.wide ? n.out : n.o2, half = label.length * 3.6;
+      let anchor = 'middle', tx = x;
+      if (x + half > curW - 6) { anchor = 'end'; tx = curW - 6; } else if (x - half < 6) { anchor = 'start'; tx = 6; }
+      g += `<text x="${tx}" y="${y - r - 18}" text-anchor="${anchor}" font-size="13" fill="#e9e6ff">${label}</text>`;
+      g += `<line x1="${x}" y1="${y - r - 6}" x2="${x}" y2="${y - r - 12}" stroke="#8f88dd" stroke-width="2"/>`;
+    }
+    return g;
+  };
+  let curW = 1000;
+  const arrow = (x1, y1, x2, y2) => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#8f88dd" stroke-width="3" marker-end="url(#ah)"/>`;
+
+  const draw = () => {
+    const W = fig.clientWidth;
+    curW = W;
+    const vertical = W < 640;
+    const r = vertical ? 20 : Math.min(30, W / 34);
+    let s = `<defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#8f88dd"/></marker></defs>`;
+    if (!vertical) {
+      const H = 372; fig.style.height = H + 'px';
+      const wide = W >= 900;
+      const xs = (n, left, right) => Array.from({ length: n }, (_, i) => left + (right - left) * i / (n - 1));
+      const y1 = 120, y2 = 280;
+      const a = xs(row1.length, 70, W - 70);
+      row1.forEach((n, i) => { n.wide = wide; if (i) s += arrow(a[i - 1] + (i === 1 ? 52 : r + 10), y1, a[i] - r - 12, y1); });
+      row1.forEach((n, i) => { s += node(n, a[i], y1, r, 'below'); });
+      const b = [a[0], a[2], a[4]];
+      row2.forEach((n, i) => { n.wide = wide; if (i) s += arrow(b[i - 1] + (i === 1 ? 60 : r + 10), y2, b[i] - r - 12, y2); });
+      row2.forEach((n, i) => { s += node(n, b[i], y2, r, 'below'); });
+      if (!reduce) s += `<circle r="6" fill="#ffffff"><animateMotion dur="7s" repeatCount="indefinite" path="M${a[0] + 52} ${y1} L${a[4] - r - 12} ${y1}"/></circle>`;
+    } else {
+      const step = 64, top = 30, gap = 46;
+      const H = top + (row1.length + row2.length - 1) * step + gap + 40; fig.style.height = H + 'px';
+      const x = 72;
+      let y = top;
+      row1.forEach((n, i) => { if (i) s += arrow(x, y - step + 19, x, y - r - 8); s += node(n, x, y, r, 'right'); y += step; });
+      y += gap;
+      row2.forEach((n, i) => { if (i) s += arrow(x, y - step + 19, x, y - r - 8); s += node(n, x, y, r, 'right'); y += step; });
+    }
+    svg.innerHTML = s;
+  };
+  const routeObserver = new ResizeObserver(draw);
+  routeObserver.observe(fig);
+}
+</script>
+</body>
+</html>

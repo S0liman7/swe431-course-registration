@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Course Registration Project</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday, friendly: a project showcase anyone in class can follow
+   IDEA the registrar's course board: seats and a queue you can actually use
+   PICTURE the live course boards (SWE431 and CE302) with seat chairs and a waiting line that react to every action
+   COLOUR white page, deep indigo band, the five team colours as the only accents, green/red only for results
+   TYPE Space Grotesk headings, Inter text, JetBrains Mono for code
+   LAYOUT modest title over the working simulator (controls left, boards right); then features, testing, deliverables, team; one column under 860px */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#11121b);--ink:light-dark(#191919,#eceef6);--mut:light-dark(#575b6b,#a4a9bc);
+--head:light-dark(#2a2160,#cfc8ff);--line:light-dark(#e4e6f0,#2c2f42);--soft:light-dark(#f4f5fb,#1a1c29);--card:light-dark(#ffffff,#161825);
+--field:#1e1b4b;--code:#17153a;
+--soliman:light-dark(#e0569a,#ec7fb2);--mohamed:light-dark(#257de0,#4a98ef);--albaraa:light-dark(#f06a28,#f0844a);
+--samir:light-dark(#00a383,#22c3a0);--ali:light-dark(#e09b00,#f0b52c);--shared:light-dark(#0a8a1f,#2fb14a);
+--good:light-dark(#0a7d1d,#4cc463);--warn:light-dark(#9a6a00,#f0b52c);--bad:light-dark(#c62f30,#f07071)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:70px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,"Segoe UI",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk","Segoe UI",system-ui,sans-serif;line-height:1.1;letter-spacing:-.02em;text-wrap:balance}
+h2{font-size:clamp(28px,3.4vw,40px);color:var(--head);margin:0 0 10px}
+h3{font-size:20px;margin:0 0 6px;color:var(--head)}
+p{margin:0 0 12px;max-width:70ch}
+code,pre,input,.log,.result,.vs div{font-variant-ligatures:none;font-feature-settings:"liga" 0,"calt" 0}
+code,pre{font-family:"JetBrains Mono",Consolas,monospace}
+@media(min-width:760px){.wide{grid-column:span 2}}
+:not(pre)>code{font-size:.88em;background:var(--soft);border:1px solid var(--line);border-radius:6px;padding:1px 5px;overflow-wrap:anywhere}
+.wrap{max-width:1180px;margin:0 auto;padding-inline:max(16px,4vw)}
+.band{padding-block:clamp(32px,5vw,64px)}
+.band+.band{border-top:1px solid var(--line)}
+.sh{width:16px;height:16px;flex:none;vertical-align:-2px}
+.who{display:inline-flex;align-items:center;gap:6px;font-weight:600;font-size:14px;white-space:nowrap}
+/* top bar */
+.top{position:sticky;top:0;z-index:5;background:var(--field);color:#fff}
+.top .wrap{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding-block:8px}
+.top b{font-family:"Space Grotesk",sans-serif;font-size:17px;margin-right:auto}
+.top nav{display:flex;gap:2px;overflow-x:auto}
+.top nav a{flex:none;color:#e4e1ff;text-decoration:none;font-weight:600;font-size:14px;padding:8px 10px;border-radius:9px;min-height:40px;display:flex;align-items:center}
+.top nav a:hover,.top nav a:focus-visible{background:#2f2a6e;outline:none}
+@media(max-width:899px){.top{position:static}}
+/* hero + simulator */
+.hero{background:var(--field);color:#fff;padding-block:clamp(22px,3vw,36px) clamp(26px,3vw,40px)}
+.hero h1{font-size:clamp(32px,4.6vw,48px);margin:0 0 8px;color:#fff}
+.hero>.wrap>p{color:#d9d6ff;font-size:17px;margin-bottom:18px}
+.sim{display:grid;grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr);gap:18px;align-items:start}
+.panel{background:var(--card);color:var(--ink);border-radius:20px;padding:18px}
+.panel h3{font-size:17px}
+label{display:block;font-size:13px;font-weight:600;color:var(--mut);margin:10px 0 4px}
+input[type=text]{width:100%;font:16px "JetBrains Mono",Consolas,monospace;padding:10px 12px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);min-height:44px}
+input[type=text]:focus{outline:2px solid var(--mohamed);outline-offset:1px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.chip{font:600 13px Inter,sans-serif;border:1px solid var(--line);background:var(--soft);color:var(--ink);border-radius:999px;padding:6px 11px;min-height:34px;cursor:pointer}
+.chip:hover,.chip:focus-visible{border-color:var(--head);outline:none}
+.acts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:14px}
+.btn{font:700 15px Inter,sans-serif;border:0;border-radius:12px;min-height:46px;cursor:pointer;color:#fff;background:#2a2566}
+.btn.w{background:#7a5600}.btn.l{background:#9b2a64}
+.btn:hover{filter:brightness(1.12)}
+.btn:focus-visible{outline:3px solid var(--mohamed);outline-offset:2px}
+.btn.ghost{background:transparent;color:var(--mut);border:1px solid var(--line);font-weight:600;font-size:13px;min-height:36px;padding:0 12px}
+.result{margin-top:14px;border-radius:14px;padding:12px 14px;background:var(--soft);border:1px solid var(--line)}
+.result .call{font:13px "JetBrains Mono",Consolas,monospace;color:var(--mut);overflow-wrap:anywhere}
+.result .out{font:700 17px "JetBrains Mono",Consolas,monospace;margin:4px 0 6px;overflow-wrap:anywhere}
+.out.good{color:var(--good)}.out.warn{color:var(--warn)}.out.bad{color:var(--bad)}
+.result .why{font-size:15px;margin:0 0 6px}
+.result .proof{font-size:13px;color:var(--mut)}
+.tries{margin-top:14px}
+.tries .chips{gap:6px}
+.log{list-style:none;margin:10px 0 0;padding:0;font:12.5px "JetBrains Mono",Consolas,monospace;color:var(--mut);max-height:150px;overflow:auto}
+.log li{padding:3px 0;border-bottom:1px dashed var(--line);overflow-wrap:anywhere}
+.boards{display:grid;gap:14px}
+.board{background:var(--card);color:var(--ink);border-radius:20px;padding:16px 18px}
+.board header{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
+.board header b{font:700 20px "Space Grotesk",sans-serif;color:var(--head)}
+.board header span{font-size:13px;color:var(--mut)}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px;align-items:flex-end}
+.rowlab{font-size:12px;font-weight:700;color:var(--mut);width:100%;margin-top:6px}
+.seat,.spot{width:86px;text-align:center;font-size:12px;color:var(--mut)}
+.seat .chair{height:56px;border-radius:14px 14px 6px 6px;border:2px dashed var(--line);display:grid;place-items:center;font:700 15px Inter,sans-serif;color:var(--ink);transition:background .35s,border-color .35s}
+.seat.on .chair{border-style:solid;border-color:var(--samir);background:color-mix(in srgb,var(--samir) 18%,transparent)}
+.spot .ppl{height:56px;border-radius:50% 50% 12px 12px;border:2px dashed var(--line);display:grid;place-items:center;font:700 15px Inter,sans-serif;color:var(--ink);transition:background .35s,border-color .35s}
+.spot.on .ppl{border-style:solid;border-color:var(--soliman);background:color-mix(in srgb,var(--soliman) 18%,transparent)}
+.flash .chair,.flash .ppl{animation:pop .6s ease}
+@keyframes pop{0%{transform:scale(.8)}60%{transform:scale(1.08)}100%{transform:scale(1)}}
+@media(prefers-reduced-motion:reduce){.flash .chair,.flash .ppl{animation:none}.seat .chair,.spot .ppl{transition:none}html{scroll-behavior:auto}}
+.studs{margin-top:2px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;font-size:12px;color:var(--mut);font-weight:600;padding:7px 8px;border-bottom:2px solid var(--line)}
+td{padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+td.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tog{font:600 12px Inter,sans-serif;border:1px solid var(--line);background:var(--soft);color:var(--ink);border-radius:8px;padding:5px 9px;min-height:32px;cursor:pointer}
+.tog.on{background:color-mix(in srgb,var(--bad) 18%,transparent);border-color:var(--bad);color:var(--bad)}
+.scroll{overflow-x:auto}
+.sample{font-size:13px;color:#bdb8ef;margin-top:10px}
+/* features */
+.feat{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;padding:24px 0;border-top:1px solid var(--line)}
+.feat:first-of-type{border-top:0}
+.feat .tag{display:flex;gap:12px;flex-wrap:wrap;align-items:center;color:var(--mut);font-size:14px;margin-bottom:6px}
+.feat ul{margin:8px 0 0;padding-left:20px}
+.feat li{margin-bottom:4px}
+.try{display:inline-block;margin-top:8px;font-size:14px;font-weight:600;color:var(--head)}
+details{margin-top:10px;border:1px solid var(--line);border-radius:12px;padding:2px 14px;background:var(--soft)}
+summary{cursor:pointer;font-weight:600;font-size:14px;padding:9px 0;min-height:40px;display:flex;align-items:center}
+details ul{font-size:14px}
+.codebox{background:var(--code);color:#e8e6ff;border-radius:16px;overflow:hidden;align-self:start}
+.codebox header{padding:8px 14px;background:#2a2566;font:13px "JetBrains Mono",Consolas,monospace;color:#bfbaf5}
+pre{margin:0;padding:14px 16px;overflow-x:auto;font-size:13px;line-height:1.55}
+.k{color:#c4b5fd;font-weight:600}.s{color:#9be8b0}.c{color:#9a9cc8;font-style:italic}.a{color:#f7a8cb}.n{color:#ffcf8a}
+/* testing */
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:16px}
+.box{border:1px solid var(--line);border-radius:18px;padding:18px;background:var(--card)}
+.box p{font-size:15px}
+.bars{display:grid;gap:7px;margin-top:8px}
+.bar{display:grid;grid-template-columns:minmax(0,10em) minmax(0,1fr) 2.6em;gap:8px;align-items:center;font-size:13px}
+.bar i{display:block;height:14px;border-radius:0 7px 7px 0}
+.bar b{text-align:right;font-variant-numeric:tabular-nums}
+.mini td,.mini th{padding:5px 6px;font-size:13px}
+.mini .d{background:color-mix(in srgb,var(--albaraa) 20%,transparent);font-weight:700}
+.meter{margin:8px 0}
+.meter div{height:12px;border-radius:6px;background:var(--soft);overflow:hidden}
+.meter span{display:block;height:100%;border-radius:6px}
+.meter p{display:flex;justify-content:space-between;margin:0 0 3px;font-size:14px;max-width:none}
+.cfg{background:#fff;border-radius:12px;padding:8px;border:1px solid var(--line)}
+.cfg img{width:100%;height:auto;display:block}
+.vs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}
+.vs div{border-radius:12px;padding:10px;font:13px "JetBrains Mono",Consolas,monospace;overflow-wrap:anywhere}
+.vs .x{background:color-mix(in srgb,var(--bad) 14%,transparent)}
+.vs .y{background:color-mix(in srgb,var(--good) 14%,transparent)}
+.vs small{display:block;font:600 12px Inter,sans-serif;margin-bottom:4px}
+/* deliverables + team */
+.dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px}
+.dl div{border:1px solid var(--line);border-radius:16px;padding:14px 16px;background:var(--card)}
+.dl b{display:block;font-size:16px;color:var(--head)}
+.dl span{font-size:14px;color:var(--mut)}
+.dl code{display:inline-block;margin-top:6px}
+.dl a{font-weight:600;font-size:14px;margin-left:6px;color:var(--mohamed)}
+.team{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px}
+.mem{border-radius:18px;padding:16px;border:1px solid var(--line);background:var(--card)}
+.mem svg{width:36px;height:36px}
+.mem b{display:block;margin-top:8px;font-size:16px}
+.mem span{font-size:14px;color:var(--mut)}
+footer{color:var(--mut);font-size:14px;padding-block:26px;border-top:1px solid var(--line)}
+@media(max-width:860px){.sim,.feat{grid-template-columns:minmax(0,1fr)}.boards{order:-1}}
+.vs div,.log,.result .call,.result .out,input[type=text],pre,code{font-variant-ligatures:none;font-feature-settings:"liga" 0,"calt" 0}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.acts{grid-template-columns:1fr 1fr 1fr}.btn{font-size:14px}.seat,.spot{width:70px}.bar{grid-template-columns:minmax(0,7.5em) minmax(0,1fr) 2.2em}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="s-circle" viewBox="0 0 16 16"><circle cx="8" cy="8" r="7" fill="currentColor"/></symbol>
+  <symbol id="s-square" viewBox="0 0 16 16"><rect x="1.5" y="1.5" width="13" height="13" rx="3" fill="currentColor"/></symbol>
+  <symbol id="s-triangle" viewBox="0 0 16 16"><path d="M8 1.5 15 14.5H1Z" fill="currentColor" stroke="currentColor" stroke-linejoin="round" stroke-width="1.4"/></symbol>
+  <symbol id="s-diamond" viewBox="0 0 16 16"><path d="M8 .8 15.2 8 8 15.2.8 8Z" fill="currentColor"/></symbol>
+  <symbol id="s-hexagon" viewBox="0 0 16 16"><path d="M8 .8 14.3 4.4v7.2L8 15.2 1.7 11.6V4.4Z" fill="currentColor"/></symbol>
+  <symbol id="s-star" viewBox="0 0 16 16"><path d="M8 .8l2.1 4.6 5 .5-3.8 3.4 1.1 4.9L8 11.7 3.6 14.2l1.1-4.9L.9 5.9l5-.5Z" fill="currentColor"/></symbol>
+</svg>
+
+<div class="top"><div class="wrap">
+  <b>SWE431 · Course Registration</b>
+  <nav aria-label="Sections"><a href="#try">Try it</a><a href="#features">Features</a><a href="#testing">Testing</a><a href="#delivered">What we delivered</a><a href="#team">Team</a></nav>
+</div></div>
+
+<header class="hero" id="try"><div class="wrap">
+  <h1>Course Registration System</h1>
+  <p>Our Java project in one page. This is a working copy of the system: it follows the same rules as our Java code and gives the same answers. Pick a student, press a button, and see which rule decides and which JUnit test proves it.</p>
+  <div class="sim">
+    <div class="panel">
+      <h3>Make a request</h3>
+      <label for="sid">Student ID</label>
+      <input type="text" id="sid" value="20230003" autocomplete="off" spellcheck="false">
+      <div class="chips" id="stuChips"></div>
+      <label for="ccode">Course code</label>
+      <input type="text" id="ccode" value="SWE431" autocomplete="off" spellcheck="false">
+      <div class="chips"><button class="chip" type="button" data-course="SWE431">SWE431</button><button class="chip" type="button" data-course="CE302">CE302</button></div>
+      <div class="acts">
+        <button class="btn" type="button" id="bEnroll">Enroll</button>
+        <button class="btn w" type="button" id="bWithdraw">Withdraw</button>
+        <button class="btn l" type="button" id="bLeave">Leave queue</button>
+      </div>
+      <div class="result" id="result" aria-live="polite">
+        <div class="call">Ready. SWE431 is already full with Ali and Busra, as in our tests.</div>
+        <div class="out good">Try Enroll for Can (20230003)</div>
+        <p class="why">The course is full, so Can should go to the waitlist.</p>
+      </div>
+      <div class="tries">
+        <label>One-click tries, one for every feature</label>
+        <div class="chips" id="tries"></div>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px;gap:8px;flex-wrap:wrap">
+        <label style="margin:0">What happened so far</label>
+        <button class="btn ghost" type="button" id="bReset">Reset to start</button>
+      </div>
+      <ul class="log" id="log"></ul>
+    </div>
+    <div class="boards">
+      <div class="board" id="board-SWE431"></div>
+      <div class="board" id="board-CE302"></div>
+      <div class="board studs">
+        <header><b>Students</b><span>Click "hold" to give a student an administrative hold</span></header>
+        <div class="scroll"><table>
+          <thead><tr><th>Name</th><th>ID</th><th>Done SWE332</th><th class="num">Credits</th><th>Courses</th><th>Hold</th></tr></thead>
+          <tbody id="studRows"></tbody>
+        </table></div>
+      </div>
+    </div>
+  </div>
+  <p class="sample">The students and courses are the same sample data our JUnit tests use. Nothing is saved; reload or press Reset to start again.</p>
+</div></header>
+
+<main>
+<section class="band" id="features"><div class="wrap">
+  <h2>Every feature of the system</h2>
+  <p>The system has five areas, one per team member, plus the shared model under all of them. Each one below says what it does, shows the real Java code and lists the tests that prove it.</p>
+
+  <article class="feat">
+    <div>
+      <div class="tag"><span class="who"><svg class="sh" style="color:var(--mohamed)"><use href="#s-circle"/></svg>Mohamed Miloud Askri</span><span>Validator.java · ValidationTest (28 runs)</span></div>
+      <h3>1. Checking IDs and course codes</h3>
+      <p>Before anything else, the system checks how the input is written.</p>
+      <ul>
+        <li>A student ID is exactly 8 digits, like <code>20231234</code>.</li>
+        <li>A course code is 2 to 4 capital letters and 3 digits, like <code>SWE431</code> or <code>MATH260</code>.</li>
+        <li>Spaces are not trimmed, and Arabic-Indic digits are not accepted.</li>
+        <li>Badly written input throws <code>IllegalArgumentException</code>; written correctly but unknown throws <code>NoSuchElementException</code>.</li>
+      </ul>
+      <span class="try">Try it: type <code>2023123</code> (7 digits) or <code>swe431</code> and press Enroll.</span>
+      <details><summary>Tests that prove it</summary><ul><li><code>studentIdFormat</code>: 9 rows, including 7 and 9 digits (boundaries)</li><li><code>courseCodeFormat</code>: 10 rows</li><li><code>nullOrEmptyStudentIdIsInvalid</code>, <code>nullOrEmptyCourseCodeIsInvalid</code></li><li><code>nonAsciiDigitsAreRejected</code></li><li><code>wellFormedButUnknownStudentIdThrowsNoSuchElement</code></li><li>and 3 more exception tests</li></ul></details>
+    </div>
+    <div class="codebox"><header>Validator.java</header><pre><code class="java">private static final Pattern STUDENT_ID = Pattern.compile("\\d{8}");
+private static final Pattern COURSE_CODE = Pattern.compile("[A-Z]{2,4}\\d{3}");
+
+public static boolean isValidStudentId(String id) {
+    return id != null &amp;&amp; STUDENT_ID.matcher(id).matches();
+}</code></pre></div>
+  </article>
+
+  <article class="feat">
+    <div>
+      <div class="tag"><span class="who"><svg class="sh" style="color:var(--albaraa)"><use href="#s-square"/></svg>Albaraa Baroudy</span><span>checkEligibility() · EligibilityTest (15 runs)</span></div>
+      <h3>2. Who is allowed to enroll</h3>
+      <p>Three rules, checked in this order. The first one that fails gives the answer.</p>
+      <ul>
+        <li>No administrative hold (for example unpaid fees).</li>
+        <li>All prerequisites completed (SWE431 needs SWE332).</li>
+        <li>At most 30 credits after adding the course. Exactly 30 is allowed.</li>
+      </ul>
+      <span class="try">Try it: Fatma has not done SWE332; Elif has 25 credits (25 + 6 = 31 for SWE431, but 25 + 5 = 30 for CE302).</span>
+      <details><summary>Tests that prove it</summary><ul><li><code>enrollmentDecisionTable</code>: rules R1–R6</li><li><code>basisPathP1Hold</code> … <code>basisPathP4Eligible</code>: one test per path of the control-flow graph</li><li><code>exactlyAtCreditLimitIsEligible</code>: 24 + 6 = 30</li><li><code>holdIsCheckedFirst</code>, <code>prerequisitesAreCheckedBeforeCreditLimit</code></li><li>and 2 more</li></ul></details>
+    </div>
+    <div class="codebox"><header>RegistrationSystem.java · checkEligibility</header><pre><code class="java">if (student.hasHold()) {                                                // D1
+    return Eligibility.HOLD;
+}
+if (!student.hasCompletedAll(course.getPrerequisites())) {              // D2
+    return Eligibility.MISSING_PREREQUISITE;
+}
+if (student.getCreditLoad() + course.getCredits() &gt; MAX_CREDITS) {      // D3
+    return Eligibility.CREDIT_LIMIT_EXCEEDED;
+}
+return Eligibility.ELIGIBLE;</code></pre></div>
+  </article>
+
+  <article class="feat">
+    <div>
+      <div class="tag"><span class="who"><svg class="sh" style="color:var(--samir)"><use href="#s-triangle"/></svg>Samir Maghrabi</span><span>Course capacity · CapacityAndDuplicateTest (8 runs)</span></div>
+      <h3>3. Seats and no double enrollment</h3>
+      <p>A course never has more students than its capacity, and nobody can take the same course twice.</p>
+      <ul>
+        <li>The last seat can be taken; the next student goes to the waitlist.</li>
+        <li>Capacity must be at least 1.</li>
+        <li>Enrolling twice throws <code>IllegalStateException</code> and changes nothing.</li>
+        <li>This area holds our <b>regression test</b>: line 102 once said <code>&lt;=</code> and let a 3rd student into a course of 2.</li>
+      </ul>
+      <span class="try">Try it: enroll Ali in SWE431 again.</span>
+      <details><summary>Tests that prove it</summary><ul><li><code>regressionStudentBeyondCapacityIsNotEnrolled</code> (tagged regression)</li><li><code>lastSeatCanBeTaken</code>, <code>capacityOneIsFullAfterOneStudent</code></li><li><code>duplicateEnrollmentThrowsAndChangesNothing</code></li><li><code>capacityBelowOneIsRejected</code>: 0 and −1</li><li>and 2 more</li></ul></details>
+    </div>
+    <div class="codebox"><header>Course.java · line 98–103</header><pre><code class="java">public boolean hasFreeSeat() {
+    // REGRESSION FIX: this used to be "enrolled.size() &lt;= capacity", which let
+    // capacity + 1 students in.
+    return enrolled.size() &lt; capacity;
+}</code></pre></div>
+  </article>
+
+  <article class="feat">
+    <div>
+      <div class="tag"><span class="who"><svg class="sh" style="color:var(--soliman)"><use href="#s-hexagon"/></svg>Soliman Sabawi (team leader)</span><span>Waitlist · WaitlistTest (10 tests)</span></div>
+      <h3>4. A fair waitlist with promotion</h3>
+      <p>When a course is full, students wait in a first-in-first-out line of at most 3. When a seat frees up, the first student in line gets it.</p>
+      <ul>
+        <li>Waiting students pay no credits until they get a seat.</li>
+        <li>Nobody can join the same waitlist twice.</li>
+        <li>At promotion the rules are checked again: a student who got a hold while waiting loses his place.</li>
+        <li>Leaving the line moves everyone behind up one place.</li>
+      </ul>
+      <span class="try">Try it: enroll Can, Deniz, Elif and Fatma in SWE431, then withdraw Ali.</span>
+      <details><summary>Tests that prove it</summary><ul><li><code>withdrawalPromotesFirstInLine</code></li><li><code>waitlistLimitBoundary</code>: 3 fit, the 4th is rejected</li><li><code>ineligibleStudentIsSkippedDuringPromotion</code></li><li><code>promotionsFollowFifoOrder</code>, <code>leavingWaitlistMovesOthersUp</code></li><li>and 5 more; the class has <code>@Timeout(2)</code></li></ul></details>
+    </div>
+    <div class="codebox"><header>RegistrationSystem.java · promoteNext</header><pre><code class="java">while (course.hasFreeSeat() &amp;&amp; course.getWaitlistSize() &gt; 0) {
+    Student next = course.pollWaitlist();
+    if (checkEligibility(next, course) == Eligibility.ELIGIBLE) {
+        addToCourse(next, course);
+        return Optional.of(next);
+    }
+}
+return Optional.empty();</code></pre></div>
+  </article>
+
+  <article class="feat">
+    <div>
+      <div class="tag"><span class="who"><svg class="sh" style="color:var(--ali)"><use href="#s-diamond"/></svg>MHD Ali Al Tabaa</span><span>withdraw() · WithdrawalTest (7 tests)</span></div>
+      <h3>5. Withdrawing from a course</h3>
+      <p>An enrolled student can leave. The seat is freed, the credits come back, and the waitlist moves.</p>
+      <ul>
+        <li>Only an enrolled student can withdraw; anyone else gets <code>IllegalStateException</code>.</li>
+        <li>Credits never go below 0, even after a failed second withdrawal.</li>
+        <li>A waiting student must use "leave queue", not withdraw.</li>
+        <li>Other courses of the student are not touched.</li>
+      </ul>
+      <span class="try">Try it: withdraw Ali twice, or withdraw Can while he is waiting.</span>
+      <details><summary>Tests that prove it</summary><ul><li><code>withdrawingTwiceThrowsAndCreditsStayAtZero</code></li><li><code>withdrawalFreesTheSeat</code>, <code>withdrawalUpdatesTheStudentRecord</code></li><li><code>waitlistedStudentCannotWithdraw</code></li><li><code>canEnrollAgainAfterWithdrawal</code>, <code>withdrawingFromOneCourseKeepsTheOther</code></li></ul></details>
+    </div>
+    <div class="codebox"><header>RegistrationSystem.java · withdraw</header><pre><code class="java">if (!course.isEnrolled(student)) {
+    throw new IllegalStateException(student.getId() + " is not enrolled in " + course.getCode());
+}
+course.removeStudent(student);
+student.recordWithdrawal(course);
+return promoteNext(course);</code></pre></div>
+  </article>
+
+  <article class="feat">
+    <div>
+      <div class="tag"><span class="who"><svg class="sh" style="color:var(--shared)"><use href="#s-star"/></svg>Soliman Sabawi</span><span>Student, Course, RegistrationSystem · SharedModelTest (9 tests)</span></div>
+      <h3>6. The shared model under everything</h3>
+      <p>The classes everyone builds on: <code>Student</code>, <code>Course</code>, <code>RegistrationSystem</code>, and the answer lists <code>EnrollResult</code> and <code>Eligibility</code>.</p>
+      <ul>
+        <li>Objects refuse bad data: blank names, 0 credits, capacity below 1.</li>
+        <li>Two students are the same when their IDs are the same.</li>
+        <li>Seats, waitlists and credits can only change through <code>enroll()</code> and <code>withdraw()</code>; the lists given out are read-only.</li>
+        <li>A caller mistake throws an exception; a rule saying no returns an answer like <code>REJECTED_HOLD</code>.</li>
+      </ul>
+      <details><summary>Tests that prove it</summary><ul><li><code>constructorsStoreValues</code>, <code>invalidCourseArgumentsAreRejected</code>, <code>invalidStudentArgumentsAreRejected</code></li><li><code>studentEqualityIsById</code>, <code>returnedListsAreReadOnly</code></li><li><code>duplicateRegistrationIsRejected</code>, <code>unknownCourseThrowsNoSuchElement</code></li><li>and 2 more</li></ul></details>
+    </div>
+    <div class="codebox"><header>EnrollResult.java · the 6 answers of enroll()</header><pre><code class="java">public enum EnrollResult {
+    ENROLLED,
+    WAITLISTED,
+    REJECTED_HOLD,
+    REJECTED_PREREQUISITE,
+    REJECTED_CREDIT_LIMIT,
+    REJECTED_WAITLIST_FULL
+}</code></pre></div>
+  </article>
+</div></section>
+
+<section class="band" id="testing"><div class="wrap">
+  <h2>How we proved it works</h2>
+  <p>77 JUnit 5 test runs, all passing, plus every technique the project sheet asks for.</p>
+  <div class="grid">
+    <div class="box"><h3>77 tests in 6 classes</h3><p>Each person wrote one test class. A parameterized test counts once per row.</p><div class="bars" id="testBars"></div></div>
+    <div class="box"><h3>Parameterized tests</h3><p>One method, many rows of data. Each row carries its reason, so the report explains itself.</p><div class="codebox"><pre><code class="java">@ParameterizedTest
+@CsvSource({
+  "20231234,  true,  typical",
+  "2023123,   false, 7 digits",
+  "202312345, false, 9 digits"
+})
+void studentIdFormat(String id, boolean expected, String reason)</code></pre></div></div>
+    <div class="box"><h3>Exception assertions</h3><p>We check that a wrong request throws the right exception, and that nothing changed.</p><div class="codebox"><pre><code class="java">assertThrows(IllegalStateException.class,
+    () -&gt; system.withdraw("20230001", "SWE431"));
+assertEquals(0, ali.getCreditLoad(), "must be 0, not -6");</code></pre></div></div>
+    <div class="box wide"><h3>Decision table</h3><p>5 conditions would give 32 combinations; because the checks run in order they collapse into 6 rules. The coloured cell decides each rule.</p>
+      <div class="scroll"><table class="mini"><thead><tr><th>Rule</th><th>Hold</th><th>Prereq</th><th>Credits</th><th>Seat</th><th>Queue</th><th>Result</th></tr></thead><tbody>
+        <tr><td>R1</td><td class="d">yes</td><td>yes</td><td>6</td><td>yes</td><td>yes</td><td>HOLD</td></tr>
+        <tr><td>R2</td><td>no</td><td class="d">no</td><td>6</td><td>yes</td><td>yes</td><td>PREREQUISITE</td></tr>
+        <tr><td>R3</td><td>no</td><td>yes</td><td class="d">31</td><td>yes</td><td>yes</td><td>CREDIT LIMIT</td></tr>
+        <tr><td>R4</td><td>no</td><td>yes</td><td>30</td><td class="d">yes</td><td>yes</td><td>ENROLLED</td></tr>
+        <tr><td>R5</td><td>no</td><td>yes</td><td>30</td><td class="d">no</td><td>yes</td><td>WAITLISTED</td></tr>
+        <tr><td>R6</td><td>no</td><td>yes</td><td>30</td><td>no</td><td class="d">no</td><td>WAITLIST FULL</td></tr>
+      </tbody></table></div></div>
+    <div class="box"><h3>Control-flow graph and basis paths</h3><p><code>checkEligibility()</code> has 3 decisions: V(G) = 3 + 1 = 10 − 8 + 2 = 4, so 4 basis paths P1–P4, each with its own test.</p><div class="cfg"><img src="images/cfg-checkEligibility.png" width="1721" height="1053" loading="lazy" alt="Control-flow graph of checkEligibility with three decisions: hold, prerequisites, credit limit"></div></div>
+    <div class="box"><h3>Regression test</h3><p>We put a real bug in on purpose, watched the test fail, fixed it and watched it pass. The test stays in the suite.</p>
+      <div class="vs"><div class="x"><small>With the bug: red</small>enrolled.size() &lt;= capacity<br><br>expected WAITLISTED<br>but was ENROLLED</div><div class="y"><small>After the fix: green</small>enrolled.size() &lt; capacity<br><br>3rd student is<br>WAITLISTED</div></div></div>
+    <div class="box"><h3>Code coverage (JaCoCo)</h3><p>How much of the code the tests ran.</p><div id="meters"></div><p style="font-size:14px;color:var(--mut);margin-top:8px">Coverage shows code was run, not that results were checked. That is why we also did the next box.</p></div>
+    <div class="box"><h3>8 bugs injected, 8 caught</h3><p>We broke the code on purpose 8 times, one bug at a time. Every bug made tests fail.</p><div class="bars" id="bugBars"></div></div>
+  </div>
+</div></section>
+
+<section class="band" id="delivered"><div class="wrap">
+  <h2>What we delivered</h2>
+  <p>Everything is in the project folder <code>C:\Dev\swe431-course-registration</code>; the presentation files are also in <code>Desktop\SWE431 Presentation</code>.</p>
+  <div class="dl">
+    <div><b>Java source code</b><span>6 classes: the registration system</span><br><code>src/main/java</code></div>
+    <div><b>77 JUnit 5 tests</b><span>6 test classes, all green</span><br><code>src/test/java</code></div>
+    <div><b>Test design document</b><span>Rules, test tables, decision table, CFG, basis paths, defect check</span><br><code>docs/TEST_DESIGN.md</code></div>
+    <div><b>JUnit results</b><span>The raw results of every run</span><br><code>docs/results/surefire-reports</code></div>
+    <div><b>Coverage report</b><span>JaCoCo pages with a colourful theme</span><br><code>docs/results/coverage</code> <a href="results/coverage/index.html">Open</a></div>
+    <div><b>Results dashboard</b><span>Tests per member, coverage rings, checklist</span><br><code>docs/results/index.html</code> <a href="results/index.html">Open</a></div>
+    <div><b>One-command build script</b><span>Runs the tests and rebuilds all results</span><br><code>tools/build-report.ps1</code></div>
+    <div><b>Regression demo</b><span>The bug, the fix and how to show it live</span><br><code>docs/regression</code></div>
+    <div><b>PowerPoint, 19 slides</b><span>With speaker notes for every slide</span><br><code>docs/presentation</code> <a href="presentation/SWE431-Presentation.pptx">Download</a></div>
+    <div><b>Team guide</b><span>Each member: role, tests, script, questions</span><br><code>docs/presentation</code> <a href="presentation/SWE431-Team-Guide.pdf">Open PDF</a></div><div><b>Code explained</b><span>Every class and every slide in simple words</span><br><code>docs/presentation/code-explained</code> <a href="presentation/code-explained/index.html">Open</a></div>
+    <div><b>README and contributions</b><span>How to run it, who did what</span><br><code>README.md, CONTRIBUTIONS.md</code></div>
+    <div><b>This website</b><span>Try every feature in the browser</span><br><code>docs/index.html</code></div>
+  </div>
+</div></section>
+
+<section class="band" id="team"><div class="wrap">
+  <h2>The team</h2>
+  <div class="team">
+    <div class="mem"><svg style="color:var(--soliman)"><use href="#s-hexagon"/></svg><b>Soliman Sabawi</b><span>Team leader · waitlist and promotion, shared model · 10 + 9 tests</span></div>
+    <div class="mem"><svg style="color:var(--mohamed)"><use href="#s-circle"/></svg><b>Mohamed Miloud Askri</b><span>Student ID and course code validation · 28 tests</span></div>
+    <div class="mem"><svg style="color:var(--albaraa)"><use href="#s-square"/></svg><b>Albaraa Baroudy</b><span>Eligibility and prerequisites · 15 tests</span></div>
+    <div class="mem"><svg style="color:var(--samir)"><use href="#s-triangle"/></svg><b>Samir Maghrabi</b><span>Capacity and duplicate enrollment · 8 tests</span></div>
+    <div class="mem"><svg style="color:var(--ali)"><use href="#s-diamond"/></svg><b>MHD Ali Al Tabaa</b><span>Course withdrawal · 7 tests</span></div>
+  </div>
+</div></section>
+</main>
+
+<footer><div class="wrap">SWE431 Software Testing and Validation · JUnit 5 group project · Java 17, Maven, JUnit 5.11.4, JaCoCo 0.8.13. The simulator on this page reimplements the project's rules in JavaScript for demonstration; the tested code is the Java in <code>src/main</code>.</div></footer>
+
+<script>
+{
+  // ---------- helpers ----------
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const MAX = 30;
+  const PEOPLE = { soliman: ['var(--soliman)', 's-hexagon'], mohamed: ['var(--mohamed)', 's-circle'], albaraa: ['var(--albaraa)', 's-square'], samir: ['var(--samir)', 's-triangle'], ali: ['var(--ali)', 's-diamond'], shared: ['var(--shared)', 's-star'] };
+  const shape = (k) => `<svg class="sh" style="color:${PEOPLE[k][0]}"><use href="#${PEOPLE[k][1]}"/></svg>`;
+
+  // ---------- the same sample data as the JUnit tests ----------
+  const fresh = () => ({
+    students: [
+      { id: '20230001', name: 'Ali', done: ['SWE332'], credits: 6, hold: false, courses: ['SWE431'] },
+      { id: '20230002', name: 'Busra', done: ['SWE332'], credits: 6, hold: false, courses: ['SWE431'] },
+      { id: '20230003', name: 'Can', done: ['SWE332'], credits: 0, hold: false, courses: [] },
+      { id: '20230004', name: 'Deniz', done: ['SWE332'], credits: 0, hold: false, courses: [] },
+      { id: '20230005', name: 'Elif', done: ['SWE332'], credits: 25, hold: false, courses: [] },
+      { id: '20230006', name: 'Fatma', done: [], credits: 0, hold: false, courses: [] },
+    ],
+    courses: [
+      { code: 'SWE431', title: 'Software Testing', credits: 6, capacity: 2, limit: 3, prereq: ['SWE332'], enrolled: ['20230001', '20230002'], waitlist: [] },
+      { code: 'CE302', title: 'Software Design', credits: 5, capacity: 2, limit: 3, prereq: [], enrolled: [], waitlist: [] },
+    ],
+    log: [],
+  });
+  let st = fresh();
+  let flash = {};
+
+  // ---------- the rules, written like RegistrationSystem.java ----------
+  class JavaError extends Error { constructor(type, msg) { super(msg); this.type = type; } }
+  const getStudent = (id) => {
+    if (!/^\d{8}$/.test(id)) throw new JavaError('IllegalArgumentException', `Invalid student ID: '${id}' (expected exactly 8 digits)`);
+    const s = st.students.find((x) => x.id === id);
+    if (!s) throw new JavaError('NoSuchElementException', `Unknown student: ${id}`);
+    return s;
+  };
+  const getCourse = (code) => {
+    if (!/^[A-Z]{2,4}\d{3}$/.test(code)) throw new JavaError('IllegalArgumentException', `Invalid course code: '${code}' (expected 2-4 uppercase letters + 3 digits)`);
+    const c = st.courses.find((x) => x.code === code);
+    if (!c) throw new JavaError('NoSuchElementException', `Unknown course: ${code}`);
+    return c;
+  };
+  const eligibility = (s, c) => {
+    if (s.hold) return 'HOLD';
+    if (!c.prereq.every((p) => s.done.includes(p))) return 'MISSING_PREREQUISITE';
+    if (s.credits + c.credits > MAX) return 'CREDIT_LIMIT_EXCEEDED';
+    return 'ELIGIBLE';
+  };
+  const REJECT = { HOLD: 'REJECTED_HOLD', MISSING_PREREQUISITE: 'REJECTED_PREREQUISITE', CREDIT_LIMIT_EXCEEDED: 'REJECTED_CREDIT_LIMIT' };
+  const addToCourse = (s, c) => { c.enrolled.push(s.id); s.courses.push(c.code); s.credits += c.credits; flash[c.code + ':seat:' + s.id] = 1; };
+  const promoteNext = (c, notes) => {
+    while (c.enrolled.length < c.capacity && c.waitlist.length > 0) {
+      const next = getStudent(c.waitlist.shift());
+      const e = eligibility(next, c);
+      if (e === 'ELIGIBLE') { addToCourse(next, c); return next; }
+      notes.push(`${next.name} was first in line but is ${e.replace(/_/g, ' ').toLowerCase()}, so he lost his place.`);
+    }
+    return null;
+  };
+  const nameOf = (id) => (st.students.find((x) => x.id === id) || {}).name || id;
+
+  function enroll(id, code) {
+    const s = getStudent(id), c = getCourse(code);
+    if (c.enrolled.includes(s.id)) throw new JavaError('IllegalStateException', `${s.id} is already enrolled in ${c.code}`);
+    if (c.waitlist.includes(s.id)) throw new JavaError('IllegalStateException', `${s.id} is already on the waitlist for ${c.code}`);
+    const e = eligibility(s, c);
+    if (e !== 'ELIGIBLE') return { out: REJECT[e], kind: 'warn', e, s, c };
+    if (c.enrolled.length < c.capacity) { addToCourse(s, c); return { out: 'ENROLLED', kind: 'good', s, c }; }
+    if (c.waitlist.length < c.limit) { c.waitlist.push(s.id); flash[c.code + ':spot:' + s.id] = 1; return { out: 'WAITLISTED', kind: 'good', s, c }; }
+    return { out: 'REJECTED_WAITLIST_FULL', kind: 'warn', s, c };
+  }
+  function withdraw(id, code) {
+    const s = getStudent(id), c = getCourse(code);
+    if (!c.enrolled.includes(s.id)) throw new JavaError('IllegalStateException', `${s.id} is not enrolled in ${c.code}`);
+    c.enrolled = c.enrolled.filter((x) => x !== s.id);
+    s.courses = s.courses.filter((x) => x !== c.code);
+    s.credits -= c.credits;
+    const notes = [];
+    const p = promoteNext(c, notes);
+    return { out: p ? `Optional[${p.name}]` : 'Optional.empty', kind: 'good', s, c, promoted: p, notes };
+  }
+  function leave(id, code) {
+    const s = getStudent(id), c = getCourse(code);
+    if (!c.waitlist.includes(s.id)) throw new JavaError('IllegalStateException', `${s.id} is not on the waitlist for ${c.code}`);
+    c.waitlist = c.waitlist.filter((x) => x !== s.id);
+    return { out: '(nothing returned, it is a void method)', kind: 'good', s, c };
+  }
+
+  // ---------- why + which test proves it ----------
+  function explain(action, r, err, id, code) {
+    if (err) {
+      const m = err.message;
+      if (err.type === 'IllegalArgumentException' && m.startsWith('Invalid student')) return ['The ID must be exactly 8 digits. Badly written input is a caller mistake, so it throws.', 'mohamed', 'ValidationTest.studentIdFormat, invalidStudentIdIsRejectedAtConstruction'];
+      if (err.type === 'IllegalArgumentException') return ['A course code is 2 to 4 capital letters and 3 digits. Badly written input throws.', 'mohamed', 'ValidationTest.courseCodeFormat, enrollWithMalformedCourseCodeThrowsAndChangesNothing'];
+      if (err.type === 'NoSuchElementException' && m.startsWith('Unknown student')) return ['The ID is written correctly but no such student is registered: a different problem, so a different exception.', 'mohamed', 'ValidationTest.wellFormedButUnknownStudentIdThrowsNoSuchElement'];
+      if (err.type === 'NoSuchElementException') return ['The code is written correctly but no such course exists.', 'shared', 'SharedModelTest.unknownCourseThrowsNoSuchElement'];
+      if (m.includes('already enrolled')) return ['Nobody can take the same course twice. Nothing changed: no second seat, no extra credits.', 'samir', 'CapacityAndDuplicateTest.duplicateEnrollmentThrowsAndChangesNothing'];
+      if (m.includes('already on the waitlist')) return ['Nobody can be in the same waitlist twice.', 'soliman', 'WaitlistTest.cannotJoinWaitlistTwice'];
+      if (m.includes('not enrolled') && action === 'withdraw') {
+        const c = st.courses.find((x) => x.code === code);
+        if (c && c.waitlist.includes(id)) return ['A waiting student has no seat to give back; he must use "Leave queue". He keeps his place.', 'ali', 'WithdrawalTest.waitlistedStudentCannotWithdraw'];
+        return ['Only an enrolled student can withdraw. Credits never go below 0.', 'ali', 'WithdrawalTest.withdrawWhenNotEnrolledThrows, withdrawingTwiceThrowsAndCreditsStayAtZero'];
+      }
+      if (m.includes('not on the waitlist')) return ['You can only leave a waitlist you are in.', 'soliman', 'WaitlistTest.leavingWaitlistWhenNotOnItThrows'];
+      return ['', 'shared', ''];
+    }
+    const s = r.s, c = r.c;
+    if (action === 'enroll') {
+      if (r.out === 'REJECTED_HOLD') return [`${s.name} has an administrative hold, the first rule checked.`, 'albaraa', 'EligibilityTest.enrollmentDecisionTable R1, basisPathP1Hold, holdIsCheckedFirst'];
+      if (r.out === 'REJECTED_PREREQUISITE') return [`${c.code} needs ${c.prereq.join(', ')}, which ${s.name} has not completed.`, 'albaraa', 'EligibilityTest R2, basisPathP2MissingPrerequisite'];
+      if (r.out === 'REJECTED_CREDIT_LIMIT') return [`${s.credits} + ${c.credits} = ${s.credits + c.credits} credits, more than 30.`, 'albaraa', 'EligibilityTest R3, basisPathP3CreditLimitExceeded'];
+      if (r.out === 'ENROLLED') return [`There was a free seat. ${s.name} now has ${s.credits} credits${s.credits === MAX ? ', exactly the limit, which is allowed' : ''}.`, s.credits === MAX ? 'albaraa' : 'samir', s.credits === MAX ? 'EligibilityTest.exactlyAtCreditLimitIsEligible' : 'CapacityAndDuplicateTest.firstEnrollmentTakesOneSeat, lastSeatCanBeTaken'];
+      if (r.out === 'WAITLISTED') return [`${c.code} is full, so ${s.name} joins the back of the line at position ${c.waitlist.length}. He pays no credits while waiting.`, 'soliman', 'WaitlistTest.fullCourseAddsStudentToWaitlist, CapacityAndDuplicateTest.regressionStudentBeyondCapacityIsNotEnrolled'];
+      return [`The course is full and the waitlist already has ${c.limit} students.`, 'soliman', 'WaitlistTest.waitlistLimitBoundary'];
+    }
+    if (action === 'withdraw') {
+      const notes = r.notes.join(' ');
+      if (r.promoted) return [`${s.name}'s seat and ${c.credits} credits were freed. ${notes} ${r.promoted.name} was first eligible in line and got the seat.`.replace(/\s+/g, ' '), 'soliman', 'WaitlistTest.withdrawalPromotesFirstInLine, ineligibleStudentIsSkippedDuringPromotion; WithdrawalTest.withdrawalFreesTheSeat'];
+      return [`${s.name}'s seat and ${c.credits} credits were freed. ${notes || 'Nobody was waiting, so the seat stays open.'}`, notes ? 'soliman' : 'ali', notes ? 'WaitlistTest.noEligibleStudentLeavesSeatOpen' : 'WaitlistTest.emptyWaitlistLeavesSeatOpen; WithdrawalTest.withdrawalUpdatesTheStudentRecord'];
+    }
+    return [`${s.name} left the line; everyone behind him moved up one place.`, 'soliman', 'WaitlistTest.leavingWaitlistMovesOthersUp'];
+  }
+
+  // ---------- run a request ----------
+  function run(action) {
+    const id = $('sid').value, code = $('ccode').value;
+    const call = `${action === 'leave' ? 'leaveWaitlist' : action}("${id}", "${code}")`;
+    flash = {};
+    let r = null, err = null;
+    try { r = action === 'enroll' ? enroll(id, code) : action === 'withdraw' ? withdraw(id, code) : leave(id, code); }
+    catch (e) { if (e instanceof JavaError) err = e; else throw e; }
+    const [why, who, proof] = explain(action, r, err, id, code);
+    const out = err ? `throws ${err.type}: ${err.message}` : `→ ${r.out}`;
+    const kind = err ? 'bad' : r.kind;
+    $('result').innerHTML = `<div class="call">${esc(call)}</div><div class="out ${kind}">${esc(out)}</div><p class="why">${esc(why)}</p>` +
+      (proof ? `<div class="proof">${shape(who)} Proved by ${esc(proof)}</div>` : '');
+    st.log.unshift(`${call} ${out}`);
+    st.log = st.log.slice(0, 12);
+    render();
+  }
+
+  // ---------- drawing ----------
+  function board(c) {
+    const seats = Array.from({ length: c.capacity }, (_, i) => {
+      const id = c.enrolled[i];
+      return `<div class="seat${id ? ' on' : ''}${id && flash[c.code + ':seat:' + id] ? ' flash' : ''}"><div class="chair">${id ? esc(nameOf(id)) : ''}</div>Seat ${i + 1}</div>`;
+    }).join('');
+    const spots = Array.from({ length: c.limit }, (_, i) => {
+      const id = c.waitlist[i];
+      return `<div class="spot${id ? ' on' : ''}${id && flash[c.code + ':spot:' + id] ? ' flash' : ''}"><div class="ppl">${id ? esc(nameOf(id)) : ''}</div>${['1st', '2nd', '3rd'][i] || i + 1}</div>`;
+    }).join('');
+    return `<header><b>${c.code} · ${c.title}</b><span>${c.credits} credits · capacity ${c.capacity} · ${c.prereq.length ? 'needs ' + c.prereq.join(', ') : 'no prerequisites'}</span></header>
+      <div class="row"><div class="rowlab">Seats: ${c.enrolled.length} of ${c.capacity}${c.enrolled.length >= c.capacity ? ' (full)' : ''}</div>${seats}</div>
+      <div class="row"><div class="rowlab">Waitlist, first in first out: ${c.waitlist.length} of ${c.limit}</div>${spots}</div>`;
+  }
+  function render() {
+    for (const c of st.courses) $('board-' + c.code).innerHTML = board(c);
+    $('studRows').innerHTML = st.students.map((s) => `<tr><td><b>${esc(s.name)}</b></td><td><code>${s.id}</code></td><td>${s.done.includes('SWE332') ? 'yes' : 'no'}</td><td class="num">${s.credits}</td><td>${s.courses.join(', ') || '–'}</td><td><button type="button" class="tog${s.hold ? ' on' : ''}" data-hold="${s.id}" aria-pressed="${s.hold}">${s.hold ? 'hold' : 'none'}</button></td></tr>`).join('');
+    $('log').innerHTML = st.log.map((l) => `<li>${esc(l)}</li>`).join('') || '<li>Nothing yet.</li>';
+    try { window.claude?.hot?.snapshot?.(() => st); } catch (e) { /* not in Claude */ }
+  }
+
+  // ---------- controls ----------
+  $('stuChips').innerHTML = st.students.map((s) => `<button class="chip" type="button" data-sid="${s.id}">${s.name}</button>`).join('');
+  document.addEventListener('click', (ev) => {
+    const t = ev.target.closest('button');
+    if (!t) return;
+    if (t.dataset.sid) { $('sid').value = t.dataset.sid; }
+    else if (t.dataset.course) { $('ccode').value = t.dataset.course; }
+    else if (t.dataset.hold) {
+      const s = st.students.find((x) => x.id === t.dataset.hold);
+      s.hold = !s.hold;
+      st.log.unshift(`${s.name}: hold ${s.hold ? 'on' : 'off'}`);
+      render();
+    } else if (t.dataset.try) {
+      const tr = TRIES[+t.dataset.try];
+      $('sid').value = tr.id; $('ccode').value = tr.code;
+      if (tr.hold) { const s = st.students.find((x) => x.id === tr.hold); if (!s.hold) { s.hold = true; st.log.unshift(`${s.name}: hold on`); } }
+      run(tr.act);
+    }
+  });
+  $('bEnroll').addEventListener('click', () => run('enroll'));
+  $('bWithdraw').addEventListener('click', () => run('withdraw'));
+  $('bLeave').addEventListener('click', () => run('leave'));
+  $('bReset').addEventListener('click', () => {
+    st = fresh(); flash = {};
+    $('result').innerHTML = '<div class="call">Back to the start.</div><div class="out good">SWE431 is full with Ali and Busra</div><p class="why">Pick a student and a button, or use a one-click try.</p>';
+    render();
+  });
+
+  const TRIES = [
+    { t: 'Full course: Can waits', id: '20230003', code: 'SWE431', act: 'enroll' },
+    { t: 'Ali enrolls twice', id: '20230001', code: 'SWE431', act: 'enroll' },
+    { t: '7-digit ID', id: '2023123', code: 'SWE431', act: 'enroll' },
+    { t: 'Lowercase code', id: '20230003', code: 'swe431', act: 'enroll' },
+    { t: 'Unknown student', id: '99999999', code: 'SWE431', act: 'enroll' },
+    { t: 'Fatma: no prerequisite', id: '20230006', code: 'SWE431', act: 'enroll' },
+    { t: 'Elif: 31 credits', id: '20230005', code: 'SWE431', act: 'enroll' },
+    { t: 'Elif: exactly 30 in CE302', id: '20230005', code: 'CE302', act: 'enroll' },
+    { t: 'Deniz with a hold', id: '20230004', code: 'CE302', act: 'enroll', hold: '20230004' },
+    { t: 'Ali withdraws: promotion', id: '20230001', code: 'SWE431', act: 'withdraw' },
+    { t: 'Withdraw twice', id: '20230001', code: 'SWE431', act: 'withdraw' },
+    { t: 'Can leaves the queue', id: '20230003', code: 'SWE431', act: 'leave' },
+  ];
+  $('tries').innerHTML = TRIES.map((tr, i) => `<button class="chip" type="button" data-try="${i}">${tr.t}</button>`).join('');
+
+  // ---------- testing graphics ----------
+  const TESTS = [['WaitlistTest', 10, 'soliman'], ['ValidationTest', 28, 'mohamed'], ['EligibilityTest', 15, 'albaraa'], ['CapacityAndDuplicateTest', 8, 'samir'], ['WithdrawalTest', 7, 'ali'], ['SharedModelTest', 9, 'shared']];
+  $('testBars').innerHTML = TESTS.map(([n, v, k]) => `<div class="bar"><span style="white-space:nowrap">${shape(k)} ${n.replace('AndDuplicate', '').replace('Test', '')}</span><i style="width:${(v / 28) * 100}%;background:${PEOPLE[k][0]}"></i><b>${v}</b></div>`).join('');
+  const BUGS = [['Capacity <= instead of <', 16], ['Credit limit >= instead of >', 4], ['Duplicate check removed', 1], ['Withdraw keeps the credits', 4], ['Waitlist made LIFO', 4], ['No eligibility re-check', 2], ['ID regex \\d{7,9}', 2], ['Hold check disabled', 4]];
+  $('bugBars').innerHTML = BUGS.map(([n, v], i) => `<div class="bar"><span>${i + 1}. ${esc(n)}</span><i style="width:${(v / 16) * 100}%;background:#6a4ce2"></i><b>${v}</b></div>`).join('') + '<p style="font-size:13px;color:var(--mut);margin:6px 0 0">Number of tests that failed for each bug.</p>';
+  const COV = [['Lines', 188, 188, 'var(--mohamed)'], ['Branches', 76, 78, '#6a4ce2'], ['Instructions', 791, 792, 'var(--samir)'], ['Methods', 62, 62, 'var(--albaraa)']];
+  $('meters').innerHTML = COV.map(([n, a, b, c]) => { const p = 100 * a / b; return `<div class="meter"><p><span>${n} · ${a} of ${b}</span><b>${p >= 99.95 ? Math.round(p) : p.toFixed(1)}%</b></p><div><span style="width:${p}%;background:${c}"></span></div></div>`; }).join('');
+
+  // ---------- tiny Java highlighter ----------
+  const kw = /^(public|private|static|final|void|boolean|int|return|if|new|throw|while|class|enum|null|true|false)$/;
+  const re = /(\/\/[^\n]*)|("(?:[^"\\\n]|\\.)*")|(@\w+)|(\b\d+\b)|(\b[A-Za-z_]\w*\b)/g;
+  for (const el of document.querySelectorAll('code.java')) {
+    const src = el.textContent; let out = '', last = 0, m;
+    while ((m = re.exec(src)) !== null) {
+      out += esc(src.slice(last, m.index));
+      const t = esc(m[0]);
+      out += m[1] ? `<span class="c">${t}</span>` : m[2] ? `<span class="s">${t}</span>` : m[3] ? `<span class="a">${t}</span>` : m[4] ? `<span class="n">${t}</span>` : kw.test(m[0]) ? `<span class="k">${t}</span>` : t;
+      last = m.index + m[0].length;
+    }
+    el.innerHTML = out + esc(src.slice(last));
+  }
+
+  // ---------- start ----------
+  const start = (data) => { if (data && data.students && data.courses) st = data; render(); };
+  try { window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {}); } catch (e) { start({}); }
+}
+</script>
+</body>
+</html>
