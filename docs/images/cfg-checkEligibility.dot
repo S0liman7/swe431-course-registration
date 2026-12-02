@@ -1,0 +1,27 @@
+digraph CFG {
+  graph [rankdir=TB, fontname="Helvetica", fontsize=13, labelloc=t, nodesep=0.6, ranksep=0.45,
+         label="Control-flow graph of RegistrationSystem.checkEligibility(Student, Course)\nN = 8 nodes, E = 10 edges, V(G) = E - N + 2 = 4 = 3 decisions + 1\n "];
+  node  [fontname="Helvetica", fontsize=11, style=filled, penwidth=1.2];
+  edge  [fontname="Helvetica", fontsize=10, penwidth=1.2];
+
+  n1 [label="1\nD1: student.hasHold() ?", shape=diamond, fillcolor="#E8F0FE", color="#1A56C4"];
+  n2 [label="2\nreturn HOLD", shape=box, style="rounded,filled", fillcolor="#FDECEC", color="#B42318"];
+  n3 [label="3\nD2: !hasCompletedAll(prerequisites) ?", shape=diamond, fillcolor="#E8F0FE", color="#1A56C4"];
+  n4 [label="4\nreturn MISSING_PREREQUISITE", shape=box, style="rounded,filled", fillcolor="#FDECEC", color="#B42318"];
+  n5 [label="5\nD3: creditLoad + credits > 30 ?", shape=diamond, fillcolor="#E8F0FE", color="#1A56C4"];
+  n6 [label="6\nreturn CREDIT_LIMIT_EXCEEDED", shape=box, style="rounded,filled", fillcolor="#FDECEC", color="#B42318"];
+  n7 [label="7\nreturn ELIGIBLE", shape=box, style="rounded,filled", fillcolor="#E7F6EC", color="#1F7A3E"];
+  n8 [label="8\nexit", shape=doublecircle, fillcolor="#F2F2F2", color="#555555", fontsize=10];
+
+  n1 -> n2 [label=" T", color="#B42318", fontcolor="#B42318"];
+  n1 -> n3 [label=" F"];
+  n3 -> n4 [label=" T", color="#B42318", fontcolor="#B42318"];
+  n3 -> n5 [label=" F"];
+  n5 -> n6 [label=" T", color="#B42318", fontcolor="#B42318"];
+  n5 -> n7 [label=" F", color="#1F7A3E", fontcolor="#1F7A3E"];
+  n2 -> n8; n4 -> n8; n6 -> n8; n7 -> n8;
+
+  {rank=same; n1; n2;}
+  {rank=same; n3; n4;}
+  {rank=same; n5; n6;}
+}

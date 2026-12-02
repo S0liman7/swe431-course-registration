@@ -1,0 +1,11 @@
+--- a/src/main/java/com/swe431/registration/Course.java (with defect)
++++ b/src/main/java/com/swe431/registration/Course.java (fixed)
+@@ -99,7 +99,7 @@
+         // REGRESSION FIX: this used to be "enrolled.size() <= capacity", which let
+         // capacity + 1 students in. Caught by
+         // CapacityAndDuplicateTest.regressionStudentBeyondCapacityIsNotEnrolled().
+-        return enrolled.size() <= capacity;
++        return enrolled.size() < capacity;
+     }
+ 
+     public boolean isFull() {
